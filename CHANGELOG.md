@@ -1,8 +1,8 @@
 # MusicTutor - what changed
 
-## 0.1.0
+## 0.1.0 (Beta)
 
-The first version under the MusicTutor name.
+The first version under the MusicTutor name, released as a free beta.
 
 **Tutorial**
 - Build a lesson scene from cameras, a keyboard, a notation staff, a chord

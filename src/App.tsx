@@ -14,6 +14,7 @@ import { LearnPage } from './pages/LearnPage';
 import { learnPlayer, trackPlayer } from './lib/player';
 import { learnSession } from './lib/learn';
 import { TestBuildGate } from './components/TestBuildGate';
+import { RELEASE_STAGE } from './lib/version';
 import { formatDuration } from './lib/settings';
 
 type Workspace = 'Studio' | 'Learn' | 'Devices' | 'Mixer' | 'Stream' | 'Library' | 'Settings';
@@ -33,6 +34,7 @@ function Brand() {
     <div className="brand">
       <span className="brand-bars" aria-hidden="true">▮▮▮▮</span>
       <strong>Music<span>Tutor</span></strong>
+      {RELEASE_STAGE && <em className="brand-stage">{RELEASE_STAGE}</em>}
     </div>
   );
 }

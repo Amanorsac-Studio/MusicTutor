@@ -653,3 +653,12 @@ input,textarea,.chat-line,.field-path,.selectable,[contenteditable]{user-select:
 .gate-card .gate-close:hover{color:#fff}
 .test-ribbon{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:40;font-size:9px;letter-spacing:.1em;
   text-transform:uppercase;color:#a58a5c;background:#0b1520cc;border:1px solid #3a2c12;border-radius:10px;padding:3px 10px;pointer-events:none}
+.brand-stage{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ffc773;
+  border:1px solid #5a4318;background:#2a1f08;border-radius:9px;padding:2px 7px;margin-left:2px;align-self:center}
+.about-lockup{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.about-lockup .brand-bars{font-size:26px;letter-spacing:-7px;color:#dceaf7;transform:scaleX(.7)}
+.about-lockup h2{margin:0 0 2px}
+.about-lockup p{margin:0;font-size:11px;color:#708497}
+.about-links{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.about-links .subtle-btn{width:auto;margin:0}
+.about-fine{font-size:10px;color:#708497}

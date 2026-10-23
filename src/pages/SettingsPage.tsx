@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FolderOpen, Gauge, Radio, RotateCcw, Save, Settings as SettingsIcon, Zap } from 'lucide-react';
+import { APP_VERSION, RELEASE_STAGE } from '../lib/version';
+import { openExternal } from '../lib/openExternal';
 import { Select } from '../components/Select';
 import { Toggle } from '../components/common';
 import { useStudio } from '../lib/useStudio';
@@ -8,7 +10,7 @@ import { KEY_RANGES } from '../components/PianoKeyboard';
 import { KEY_NAMES } from '../lib/chords';
 import type { AppSettings } from '../lib/settings';
 
-const TABS = ['Recording', 'Audio & MIDI', 'Video', 'Storage', 'Shortcuts', 'Appearance'] as const;
+const TABS = ['Recording', 'Audio & MIDI', 'Video', 'Storage', 'Shortcuts', 'Appearance', 'About'] as const;
 type Tab = (typeof TABS)[number];
 
 export function SettingsPage() {
@@ -199,9 +201,13 @@ export function SettingsPage() {
         </nav>
 
         <section className="settings-sheet">
-          <h2>{active}</h2>
-          <p>Configure {active.toLowerCase()} preferences for this desktop.</p>
-          {content}
+          {active === 'About' ? <About /> : (
+            <>
+              <h2>{active}</h2>
+              <p>Configure {active.toLowerCase()} preferences for this desktop.</p>
+              {content}
+            </>
+          )}
           <hr />
           <h2>Performance</h2>
           <div className="diagnostic">
@@ -227,5 +233,44 @@ export function SettingsPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+/** Who made this and which build it is, with where to go for help. */
+function About() {
+  const link = (href: string, label: string) => (
+    <button className="subtle-btn" onClick={() => void openExternal(href)}>{label}</button>
+  );
+  return (
+    <>
+      <div className="about-lockup">
+        <span className="brand-bars" aria-hidden="true">▮▮▮▮</span>
+        <div>
+          <h2>MusicTutor {APP_VERSION}{RELEASE_STAGE ? ` ${RELEASE_STAGE}` : ''}</h2>
+          <p>Amanorsac Studio · amanorsac.studio</p>
+        </div>
+      </div>
+      <p>
+        A lesson studio for music teachers: record and stream tutorials, and learn songs by ear
+        with chords, notes and separated instruments. Everything runs on this computer; your
+        audio never leaves it.
+      </p>
+      {RELEASE_STAGE === 'Beta' && (
+        <p>
+          This is a beta. It is free to use while it is, and some things will still be rough.
+          Tell us what you find: hello@amanorsac.studio
+        </p>
+      )}
+      <div className="about-links">
+        {link('https://amanorsac.studio', 'Website')}
+        {link('https://amanorsac.studio/legal', 'Licence terms')}
+        {link('https://amanorsac.studio/privacy', 'Privacy')}
+        {link('mailto:hello@amanorsac.studio', 'Support')}
+      </div>
+      <p className="about-fine">
+        MusicTutor includes open-source software; the notices are installed beside the
+        application as THIRD_PARTY_NOTICES.txt. Copyright © 2026 Amanorsac Studio.
+      </p>
+    </>
   );
 }

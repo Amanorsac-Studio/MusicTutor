@@ -1,4 +1,4 @@
-MusicTutor 0.1.0
+MusicTutor 0.1.0 Beta
 Amanorsac Studio - amanorsac.studio
 
 WHAT THIS IS
@@ -18,7 +18,8 @@ Windows   Documents\Amanorsac Studio\MusicTutor\
 macOS     ~/Documents/Amanorsac Studio/MusicTutor/
 Uninstalling does not delete these.
 
-NO ACTIVATION
+BETA
+This is a beta release: free to use, and some things will still be rough.
 There is no key and no account in this version.
 
 WHAT USES THE INTERNET
