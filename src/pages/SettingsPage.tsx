@@ -29,6 +29,17 @@ export function SettingsPage() {
     return () => window.clearTimeout(id);
   }, [status]);
 
+  // How the output was opened for this run. Null where there is no choice: a
+  // browser, or a Mac, whose audio is already low-latency.
+  const [runningMode, setRunningMode] = useState<'shared' | 'exclusive' | null>(null);
+  useEffect(() => {
+    const desktop = window.pianoTutorDesktop;
+    if (!desktop?.audioMode || !/Windows/i.test(navigator.userAgent)) return;
+    let live = true;
+    void desktop.audioMode().then(mode => { if (live) setRunningMode(mode); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+
   const save = async () => {
     const path = await persistSettings();
     setStatus(path ? `Settings saved to ${path}` : 'Settings saved in this browser');
@@ -78,6 +89,23 @@ export function SettingsPage() {
               ...catalog.audioOutputs.map(device => ({ value: device.id, label: device.name })),
             ]}
           />)}
+        {runningMode !== null && line('Low-latency audio',
+          settings.audioMode === 'exclusive'
+            ? 'MusicTutor takes the output device for itself, so notes sound sooner. Other apps cannot play through that device while MusicTutor is open, and recording computer audio in Learn may not work.'
+            : 'Off: MusicTutor shares the output device with other apps, which adds a short delay between pressing a key and hearing it.',
+          <span className="setting-stack">
+            <Toggle
+              value={settings.audioMode === 'exclusive'}
+              onChange={on => updateSettings({ audioMode: on ? 'exclusive' : 'shared' })}
+              label="Low-latency audio"
+            />
+            {settings.audioMode !== runningMode && (
+              <button
+                className="subtle-btn"
+                onClick={() => void persistSettings().then(() => window.pianoTutorDesktop?.restartApp?.())}
+              ><RotateCcw />Restart to apply</button>
+            )}
+          </span>)}
         {line('Concert pitch', 'Reference frequency for A4 — ISO 16 standard is 440 Hz',
           <Select
             label="Concert pitch"

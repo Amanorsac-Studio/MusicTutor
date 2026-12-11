@@ -101,6 +101,10 @@ export type DesktopBridge = {
    * rebuilds the mix by summing its already-cached stems.
    */
   /** The test-build gate: one shared key and an end date. Not the licence system. */
+  /** How the output device was opened for this run: shared with other apps, or taken for this one. */
+  audioMode?: () => Promise<'shared' | 'exclusive'>;
+  /** Close and reopen the app, for a setting that only applies at start-up. */
+  restartApp?: () => Promise<void>;
   /** The sampled sounds this build carries. Empty when it carries none. */
   listSounds?: () => Promise<Array<{ id: string; name: string; kind: string }>>;
   /** One sound, unsealed, or null when it is not there. */

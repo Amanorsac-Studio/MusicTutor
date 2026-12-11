@@ -36,6 +36,27 @@ const legacyStateFolder = app.getPath('userData');
 // A test run names its own folder on the command line; leave that alone.
 if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', stateFolder());
 
+/**
+ * Low-latency audio, when the person has asked for it in Settings.
+ *
+ * Windows normally mixes every app's sound together, which costs around forty
+ * milliseconds between a key going down and the note being heard. Taking the
+ * output device for this app alone cuts the app's own buffer to a few
+ * milliseconds. The price is that nothing else can use that device while
+ * MusicTutor is open, so it is a choice and not the default. It has to be
+ * decided before the app starts, which is why it is read here and by hand.
+ */
+let audioMode = 'shared';
+if (process.platform === 'win32') {
+  try {
+    const saved = JSON.parse(require('fs').readFileSync(path.join(app.getPath('userData'), 'settings.json'), 'utf8'));
+    if (saved && saved.audioMode === 'exclusive') {
+      app.commandLine.appendSwitch('enable-exclusive-audio');
+      audioMode = 'exclusive';
+    }
+  } catch { /* no settings yet: the ordinary shared mode */ }
+}
+
 const projectsFolder = () => path.join(contentFolder(), 'Projects');
 const recordingsFolder = () => path.join(contentFolder(), 'Recordings');
 
@@ -595,6 +616,10 @@ app.whenReady().then(() => {
     await fs.unlink(path.join(learnLibraryFolder(), `${id}.json`)).catch(() => {});
     return id;
   });
+
+  // What this run started with, which can differ from the setting until a restart.
+  ipcMain.handle('audio:mode', async () => audioMode);
+  ipcMain.handle('app:restart', async () => { app.relaunch(); app.exit(0); });
 
   ipcMain.handle('settings:load', async () => {
     try {

@@ -32,6 +32,8 @@ export type AppSettings = {
   masterLevel: number;
   monitorLevel: number;
   limiter: boolean;
+  /** Windows only: share the output device with other apps, or take it for lower delay. Applies at start-up. */
+  audioMode: 'shared' | 'exclusive';
   ducking: boolean;
   duckingAmountDb: number;
   midiEcho: boolean;
@@ -83,6 +85,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   masterLevel: 0.8,
   monitorLevel: 0.8,
   limiter: true,
+  audioMode: 'shared',
   ducking: true,
   duckingAmountDb: -6,
   midiEcho: false,
@@ -129,6 +132,7 @@ export function normalizeSettings(raw: unknown): AppSettings {
     Object.entries(result.inputDevices && typeof result.inputDevices === 'object' ? result.inputDevices : {})
       .filter(([slot, device]) => typeof slot === 'string' && typeof device === 'string' && device),
   ) as Record<string, string>;
+  if (result.audioMode !== 'exclusive') result.audioMode = 'shared';
   if (result.instrument !== 'bass') result.instrument = 'piano';
   // Ids only; whether the sound exists in this build is checked when it is loaded.
   if (typeof result.sound !== 'string' || !/^[a-z0-9-]{1,24}$/.test(result.sound)) result.sound = 'grand';

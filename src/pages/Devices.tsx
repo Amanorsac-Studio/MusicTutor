@@ -286,10 +286,10 @@ export function Devices() {
           <p className="panel-hint">
             MIDI notes reach the built-in instrument with no added buffering, so the
             figure above is the whole delay you feel. Under about 15 ms is imperceptible
-            and under 30 ms is comfortable for teaching. If it is worse than that, the
-            usual cause is a shared Windows audio device: install the ASIO driver that
-            came with your interface, or use a virtual device set to a 128 or 256 sample
-            buffer, and close other apps holding the sound card open.
+            and under 30 ms is comfortable for teaching. If it is worse than that on
+            Windows, the usual cause is sharing the audio device with other apps: turn on
+            Low-latency audio in Settings, under Audio &amp; MIDI, and close other apps holding
+            the sound card open. MusicTutor does not use ASIO drivers itself.
           </p>
         </section>
 

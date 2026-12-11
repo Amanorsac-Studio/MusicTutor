@@ -34,6 +34,9 @@ const BLACK_KEY_NUDGE: Record<number, number> = {
   10: 0.11,  // A#
 };
 
+/** A black key's width, in white-key widths. */
+const BLACK_KEY_WIDTH = 0.62;
+
 /** Computer-keyboard mapping, laid out like a piano across two rows. */
 const COMPUTER_KEYS: Record<string, number> = {
   a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11,
@@ -113,7 +116,9 @@ export function PianoKeyboard({
       const index = whiteIndexOf.get(below);
       if (index === undefined) return 0;
       const nudge = BLACK_KEY_NUDGE[pitchClass(note)] ?? 0;
-      return ((index + 1 + nudge) / whites.length) * 100;
+      // The key is centred on that boundary, so its left edge is half its own
+      // width before it. Without this every black key sat half a key too far right.
+      return ((index + 1 + nudge - BLACK_KEY_WIDTH / 2) / whites.length) * 100;
     },
     [range.first, whiteIndexOf, whites.length],
   );
@@ -251,7 +256,7 @@ export function PianoKeyboard({
           {[...active].sort((a, b) => a - b).map(note => {
             // Position the name over the key it belongs to.
             const left = isBlackKey(note)
-              ? blackKeyLeft(note) + (whiteWidth * 0.62) / 2
+              ? blackKeyLeft(note) + (whiteWidth * BLACK_KEY_WIDTH) / 2
               : ((whiteIndexOf.get(note) ?? 0) + 0.5) * whiteWidth;
             if (note < range.first || note > range.last) return null;
             return (
@@ -296,7 +301,7 @@ export function PianoKeyboard({
               key={note}
               type="button"
               className={keyClasses(note, true)}
-              style={{ left: `${blackKeyLeft(note)}%`, width: `${whiteWidth * 0.62}%` }}
+              style={{ left: `${blackKeyLeft(note)}%`, width: `${whiteWidth * BLACK_KEY_WIDTH}%` }}
               aria-label={noteLabel(note, accidental)}
               aria-pressed={active.has(note)}
               onPointerDown={handlePointerDown(note)}
