@@ -28,6 +28,7 @@ import { sceneCompositor, secondaryCompositor } from './compositor';
 import { INPUT_SLOTS } from './inputs';
 import { detectChord, noteName, romanNumeral } from './chords';
 import { NoteTracker, decimate, detectPitch, type TrackedNote } from './pitch';
+import { applySounds } from './sounds';
 import { BASS_TUNINGS, likelyPosition, noteDegree, positionsFor, type FretPosition } from './fretboard';
 
 export type StudioValue = {
@@ -434,6 +435,15 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const [bassNote, setBassNote] = useState<TrackedNote | null>(null);
   const [bassPosition, setBassPosition] = useState<FretPosition | null>(null);
   const bassRef = useRef<{ note: TrackedNote | null; position: FretPosition | null }>({ note: null, position: null });
+
+  /*
+   * The sound the keys play. Chosen once the saved settings are in, so the
+   * default is not decoded only to be thrown away for the saved choice.
+   */
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    void applySounds(settings.sound, settings.soundLayer, settings.soundLayerMix);
+  }, [settingsLoaded, settings.sound, settings.soundLayer, settings.soundLayerMix]);
 
   const pluckedRef = useRef(false);
 

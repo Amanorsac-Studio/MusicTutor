@@ -38,6 +38,12 @@ export type AppSettings = {
   outputDeviceId: string;
   /** Which MIDI port to listen to; empty means every connected port. */
   midiInputId: string;
+  /** What the keys play: a sampled sound's id, or 'classic' for the built-in piano. */
+  sound: string;
+  /** A second sound played over the first, or 'none'. */
+  soundLayer: string;
+  /** How loud the second sound is against the first, 0 to 1. */
+  soundLayerMix: number;
   /** Which instrument the lesson is about, which decides what is listened to. */
   instrument: 'piano' | 'bass';
   /** The mixer channel the bass arrives on. */
@@ -82,6 +88,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   midiEcho: false,
   outputDeviceId: '',
   midiInputId: '',
+  sound: 'grand',
+  soundLayer: 'none',
+  soundLayerMix: 0.6,
   instrument: 'piano',
   bassInputId: 'inst1',
   bassTuning: 'four',
@@ -121,6 +130,11 @@ export function normalizeSettings(raw: unknown): AppSettings {
       .filter(([slot, device]) => typeof slot === 'string' && typeof device === 'string' && device),
   ) as Record<string, string>;
   if (result.instrument !== 'bass') result.instrument = 'piano';
+  // Ids only; whether the sound exists in this build is checked when it is loaded.
+  if (typeof result.sound !== 'string' || !/^[a-z0-9-]{1,24}$/.test(result.sound)) result.sound = 'grand';
+  if (typeof result.soundLayer !== 'string' || !/^[a-z0-9-]{1,24}$/.test(result.soundLayer)) result.soundLayer = 'none';
+  if (result.soundLayer === result.sound) result.soundLayer = 'none';
+  result.soundLayerMix = Number.isFinite(Number(result.soundLayerMix)) ? Math.max(0, Math.min(1, Number(result.soundLayerMix))) : 0.6;
   if (result.bassTuning !== 'five') result.bassTuning = 'four';
   result.bassFrets = Math.max(5, Math.min(24, Math.round(Number(result.bassFrets)) || 20));
   // A second format that is not a format, or is the same as the first, is off.

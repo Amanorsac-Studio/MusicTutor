@@ -78,6 +78,15 @@
           "from": "THIRD_PARTY_NOTICES.txt",
           "to": "THIRD_PARTY_NOTICES.txt"
         }
+      ],
+      "extraResources": [
+        {
+          "from": "sounds",
+          "to": "sounds",
+          "filter": [
+            "*.mtsound"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -131,6 +140,13 @@
         {
           "from": "THIRD_PARTY_NOTICES.txt",
           "to": "THIRD_PARTY_NOTICES.txt"
+        },
+        {
+          "from": "sounds",
+          "to": "sounds",
+          "filter": [
+            "*.mtsound"
+          ]
         }
       ]
     },

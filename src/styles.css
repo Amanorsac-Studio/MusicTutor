@@ -672,3 +672,4 @@ input,textarea,.chat-line,.field-path,.selectable,[contenteditable]{user-select:
 .layer-row.drop-above::before,.layer-row.drop-below::after{content:"";position:absolute;left:4px;right:4px;height:2px;background:#22a0ff;border-radius:2px}
 .layer-row.drop-above::before{top:-2px}
 .layer-row.drop-below::after{bottom:-2px}
+.layer-mix{width:100%;margin-top:7px;accent-color:#22a0ff}

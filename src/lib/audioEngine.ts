@@ -17,6 +17,7 @@
  * conventions, with a -60 dBFS noise floor for meter display.
  */
 
+import { Sampler, type LoadedSound } from './sampler';
 import { frequencyOf } from './chords';
 import {
   aftersoundLevel, brightnessDecay, buildSpectrum, damperTime, finalBrightness,
@@ -454,6 +455,8 @@ export class AudioEngine {
     for (const id of [...this.channels.keys()]) this.removeChannel(id);
     await this.ctx?.close().catch(() => {});
     this.ctx = undefined;
+    // Its voices belonged to the context that has just gone.
+    this.sampler = null;
   }
 
   /* ---------------------------------------------------------------- *
@@ -820,6 +823,15 @@ export class AudioEngine {
     const ctx = this.ensure();
     if (!this.synthChannel?.source) return;
 
+    // A sampled sound, when one is chosen, plays in place of the built-in piano.
+    if (!this.sampler && this.soundLayers.length) this.syncSampler();
+    if (this.sampler?.active) {
+      this.sustained.delete(note);
+      this.sampler.noteOn(note, Math.max(0.02, Math.min(1, velocity)));
+      this.emit(note, true, Math.max(0.02, Math.min(1, velocity)));
+      return;
+    }
+
     // Voice stealing: retire the old voice quickly, but do not report note-off.
     const existing = this.voices.get(note);
     if (existing) this.retireVoice(note, existing, 0.04);
@@ -922,6 +934,38 @@ export class AudioEngine {
     this.emit(note, true, level);
   }
 
+  /** Sampled sounds, once one has been chosen. */
+  private sampler: Sampler | null = null;
+
+  /**
+   * Choose what the keys play: sampled sounds, the first the main one and any
+   * others layered over it, or none for the built-in piano.
+   */
+  setSounds(layers: Array<{ sound: LoadedSound; level: number }>): void {
+    const before = this.soundLayers.map(layer => layer.sound.manifest.id).join(',');
+    const after = layers.map(layer => layer.sound.manifest.id).join(',');
+    this.soundLayers = layers;
+    // Before the first note there is no audio graph yet; it is applied then.
+    if (!this.ctx) return;
+    // Notes of an outgoing sound are let go, so none is left hanging. A change
+    // of balance alone leaves what is sounding alone.
+    if (before !== after) this.allNotesOff();
+    this.syncSampler();
+  }
+
+  private soundLayers: Array<{ sound: LoadedSound; level: number }> = [];
+
+  private syncSampler(): void {
+    if (!this.ctx || !this.synthChannel?.source) return;
+    if (!this.sampler) {
+      if (!this.soundLayers.length) return;
+      const outputs: AudioNode[] = [this.synthChannel.source];
+      if (this.reverbSend) outputs.push(this.reverbSend);
+      this.sampler = new Sampler(this.ctx, outputs);
+    }
+    this.sampler.setLayers(this.soundLayers);
+  }
+
   /** The one bass string sounding from a click on the neck, if any. */
   private bassVoice: { oscillators: OscillatorNode[]; gain: GainNode } | null = null;
 
@@ -1001,6 +1045,12 @@ export class AudioEngine {
 
   /** Release a note. Honours the sustain pedal. */
   noteOff(note: number): void {
+    if (this.sampler?.has(note)) {
+      if (this.sustainPedal) this.sustained.add(note);
+      else this.sampler.release(note);
+      this.emit(note, false, 0);
+      return;
+    }
     const voice = this.voices.get(note);
     if (!voice) return;
     if (this.sustainPedal) {
@@ -1059,6 +1109,7 @@ export class AudioEngine {
     }
     if (down) return;
     [...this.sustained].forEach(note => {
+      this.sampler?.release(note);
       const voice = this.voices.get(note);
       if (voice) this.retireVoice(note, voice, 0.28);
     });
@@ -1072,6 +1123,10 @@ export class AudioEngine {
   /** MIDI CC 123. Silences everything without tearing the graph down. */
   allNotesOff(): void {
     this.releaseBass(0.05);
+    if (this.sampler) {
+      this.sampler.sounding.forEach(note => this.emit(note, false, 0));
+      this.sampler.allOff();
+    }
     [...this.voices.entries()].forEach(([note, voice]) => {
       this.retireVoice(note, voice, 0.08);
       this.emit(note, false, 0);
@@ -1081,7 +1136,7 @@ export class AudioEngine {
   }
 
   get soundingNotes(): number[] {
-    return [...this.voices.keys()].sort((a, b) => a - b);
+    return [...new Set([...this.voices.keys(), ...(this.sampler?.sounding ?? [])])].sort((a, b) => a - b);
   }
 }
 

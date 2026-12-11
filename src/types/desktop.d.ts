@@ -101,6 +101,10 @@ export type DesktopBridge = {
    * rebuilds the mix by summing its already-cached stems.
    */
   /** The test-build gate: one shared key and an end date. Not the licence system. */
+  /** The sampled sounds this build carries. Empty when it carries none. */
+  listSounds?: () => Promise<Array<{ id: string; name: string; kind: string }>>;
+  /** One sound, unsealed, or null when it is not there. */
+  loadSound?: (id: string) => Promise<ArrayBuffer | null>;
   betaStatus?: () => Promise<BetaStatus>;
   betaActivate?: (key: string) => Promise<BetaStatus>;
   /** Pack a recording and its MIDI into one file, asking where to put it. Null if cancelled. */

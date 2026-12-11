@@ -32,6 +32,8 @@ contextBridge.exposeInMainWorld('pianoTutorDesktop', {
     ipcRenderer.on('stems:progress', listener);
     return () => ipcRenderer.removeListener('stems:progress', listener);
   },
+  listSounds: () => ipcRenderer.invoke('sounds:list'),
+  loadSound: (id) => ipcRenderer.invoke('sounds:load', id),
   betaStatus: () => ipcRenderer.invoke('beta:status'),
   betaActivate: (key) => ipcRenderer.invoke('beta:activate', key),
   shareLesson: (videoPath) => ipcRenderer.invoke('lesson:share', videoPath),

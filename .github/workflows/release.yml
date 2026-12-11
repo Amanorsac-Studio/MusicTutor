@@ -39,6 +39,16 @@ jobs:
         # platforms' builds. With no secret set, the build is an ordinary one.
         run: |
           if [ -n "$TEST_BUILD_CONFIG" ]; then printf '%s' "$TEST_BUILD_CONFIG" > electron/betaConfig.json; echo 'test build'; else echo 'ordinary build'; fi
+      - name: Put the sound key in place
+        shell: bash
+        env:
+          SOUND_KEY: ${{ secrets.SOUND_KEY }}
+        # The built-in sounds are sealed, and the key is kept out of the repo.
+        # Without it the installer would ship with the sounds unplayable, so
+        # the build stops here and says so.
+        run: |
+          if [ -z "$SOUND_KEY" ]; then echo "::error::SOUND_KEY is not set, so the built-in sounds could not be opened by this build."; exit 1; fi
+          printf '{"key":"%s"}\n' "$SOUND_KEY" > electron/soundKey.json
       - run: npm run build
 
       - name: Import the Developer ID certificate
@@ -138,6 +148,16 @@ jobs:
         # platforms' builds. With no secret set, the build is an ordinary one.
         run: |
           if [ -n "$TEST_BUILD_CONFIG" ]; then printf '%s' "$TEST_BUILD_CONFIG" > electron/betaConfig.json; echo 'test build'; else echo 'ordinary build'; fi
+      - name: Put the sound key in place
+        shell: bash
+        env:
+          SOUND_KEY: ${{ secrets.SOUND_KEY }}
+        # The built-in sounds are sealed, and the key is kept out of the repo.
+        # Without it the installer would ship with the sounds unplayable, so
+        # the build stops here and says so.
+        run: |
+          if [ -z "$SOUND_KEY" ]; then echo "::error::SOUND_KEY is not set, so the built-in sounds could not be opened by this build."; exit 1; fi
+          printf '{"key":"%s"}\n' "$SOUND_KEY" > electron/soundKey.json
       - run: npm run build
       - run: npx electron-builder --win --publish never
       - uses: actions/upload-artifact@v4

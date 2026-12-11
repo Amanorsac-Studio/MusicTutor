@@ -8,6 +8,9 @@ The first version under the MusicTutor name, released as a free beta.
 - Build a lesson scene from cameras, a keyboard, a notation staff, a chord
   readout, a note display, a bass neck, text and images, in landscape,
   portrait and square. Two scenes, PIANO and BASS, are there to start from.
+- Five built-in sounds from the MIREKU library: Concert Grand, Imperial Grand,
+  Electric Piano, Velvet Pad and Strings. Any two can be layered, with a level
+  for the second. The earlier synthesised piano is still there as Classic.
 - Play the bass neck with the mouse: click a string to hear the note, drag
   along it to slide. The neck now shows twenty frets to start with.
 - Drag sources in the list to change which is in front.

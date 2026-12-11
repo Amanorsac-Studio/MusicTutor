@@ -6,6 +6,7 @@ const { scanPlugins, launchPlugin } = require('./plugins.cjs');
 const { StemSeparator, STEMS } = require('./stems.cjs');
 const { writeLesson, EXTENSION: LESSON_EXTENSION } = require('./lessonBundle.cjs');
 const { BetaGate } = require('./beta.cjs');
+const { SoundShelf } = require('./sounds.cjs');
 
 /** The last scan, so a launch can only ever start something we found. */
 let knownPlugins = [];
@@ -264,6 +265,15 @@ app.whenReady().then(() => {
   const betaGate = new BetaGate(app.getPath('userData'));
   ipcMain.handle('beta:status', async () => betaGate.status());
   ipcMain.handle('beta:activate', async (_event, key) => betaGate.activate(key));
+
+  // The built-in sounds, beside the app when installed and in the project when not.
+  const soundShelf = new SoundShelf(app.isPackaged
+    ? path.join(process.resourcesPath, 'sounds')
+    : path.join(__dirname, '..', 'sounds'));
+  ipcMain.handle('sounds:list', async () => soundShelf.list());
+  ipcMain.handle('sounds:load', async (_event, id) => {
+    try { return await soundShelf.load(String(id)); } catch { return null; }
+  });
 
   ipcMain.on('window:minimize', () => mainWindow?.minimize());
   ipcMain.on('window:maximize', () => (mainWindow?.isMaximized() ? mainWindow.unmaximize() : mainWindow?.maximize()));

@@ -20,6 +20,7 @@ import {
 import { FORMAT_IDS, OUTPUT_FORMATS, getFormat, type OutputFormatId } from '../lib/formats';
 import { KEY_NAMES, noteName, scaleNotes, type Mode } from '../lib/chords';
 import { FRET_CHOICES, noteDegree } from '../lib/fretboard';
+import { SoundPicker } from '../components/SoundPicker';
 import { INPUT_SLOTS } from '../lib/inputs';
 import { BACKDROPS } from '../lib/backdrops';
 import { midiManager } from '../lib/midi';
@@ -173,6 +174,7 @@ export function Studio({ onOpenStream }: { onOpenStream?: () => void } = {}) {
               />
             </span>
           </label>
+          <SoundPicker />
         </div>
 
         <hr />
