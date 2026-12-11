@@ -59,3 +59,31 @@ export function describeInputQuality(channelCount?: number, sampleRate?: number)
   if (channelCount) parts.push(channelCount >= 2 ? 'stereo' : 'mono');
   return parts.join(' · ');
 }
+
+/**
+ * The input to listen to for the bass.
+ *
+ * The one chosen, when something is plugged into it. Otherwise whichever input
+ * does have a device, instrument inputs before microphones, so a bass on any
+ * input is heard without having to be told which.
+ */
+export function bassInputFor(
+  chosen: string, channels: Array<{ id: string; connected: boolean }>,
+): string | null {
+  const live = (id: string) => channels.some(channel => channel.id === id && channel.connected);
+  if (live(chosen)) return chosen;
+  const order = [...INPUT_SLOTS.filter(slot => !slot.isVoice), ...INPUT_SLOTS.filter(slot => slot.isVoice)];
+  return order.find(slot => live(slot.id))?.id ?? null;
+}
+
+/**
+ * The instrument a scene is about, from what is in it: a neck and no keyboard
+ * is bass, a keyboard and no neck is piano, and anything else says nothing.
+ */
+export function instrumentForScene(sources: Array<{ kind: string }>): 'piano' | 'bass' | null {
+  const neck = sources.some(source => source.kind === 'fretboard');
+  const keys = sources.some(source => source.kind === 'keyboard');
+  if (neck && !keys) return 'bass';
+  if (keys && !neck) return 'piano';
+  return null;
+}

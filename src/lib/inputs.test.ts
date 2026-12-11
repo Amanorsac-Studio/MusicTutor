@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INPUT_SLOTS, describeInputQuality, findSlot } from './inputs';
+import { INPUT_SLOTS, bassInputFor, describeInputQuality, findSlot, instrumentForScene } from './inputs';
 
 describe('input slots', () => {
   it('covers voice, a real keyboard line input, and app audio', () => {
@@ -46,5 +46,30 @@ describe('describeInputQuality', () => {
 
   it('treats more than two channels as stereo or better', () => {
     expect(describeInputQuality(4, 96000)).toBe('96 kHz · stereo');
+  });
+});
+
+describe('bassInputFor', () => {
+  const desk = (...live: string[]) => ['mic1', 'mic2', 'inst1', 'inst2'].map(id => ({ id, connected: live.includes(id) }));
+  it('listens to the chosen input when a device is on it', () => {
+    expect(bassInputFor('inst1', desk('mic1', 'inst1'))).toBe('inst1');
+  });
+  it('falls back to an input that has a device, instruments first', () => {
+    expect(bassInputFor('inst1', desk('mic1', 'inst2'))).toBe('inst2');
+    expect(bassInputFor('inst1', desk('mic1'))).toBe('mic1');
+  });
+  it('has nothing to listen to on an empty desk', () => {
+    expect(bassInputFor('inst1', desk())).toBeNull();
+  });
+});
+
+describe('instrumentForScene', () => {
+  it('reads a neck as bass and a keyboard as piano', () => {
+    expect(instrumentForScene([{ kind: 'camera' }, { kind: 'fretboard' }])).toBe('bass');
+    expect(instrumentForScene([{ kind: 'keyboard' }, { kind: 'text' }])).toBe('piano');
+  });
+  it('says nothing for a scene with both or neither', () => {
+    expect(instrumentForScene([{ kind: 'keyboard' }, { kind: 'fretboard' }])).toBeNull();
+    expect(instrumentForScene([{ kind: 'camera' }])).toBeNull();
   });
 });

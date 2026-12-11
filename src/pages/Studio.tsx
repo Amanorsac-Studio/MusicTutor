@@ -21,7 +21,7 @@ import { FORMAT_IDS, OUTPUT_FORMATS, getFormat, type OutputFormatId } from '../l
 import { KEY_NAMES, noteName, scaleNotes, type Mode } from '../lib/chords';
 import { FRET_CHOICES, noteDegree } from '../lib/fretboard';
 import { SoundPicker } from '../components/SoundPicker';
-import { INPUT_SLOTS } from '../lib/inputs';
+import { INPUT_SLOTS, bassInputFor, findSlot } from '../lib/inputs';
 import { BACKDROPS } from '../lib/backdrops';
 import { midiManager } from '../lib/midi';
 import { cameraHub } from '../lib/cameraHub';
@@ -528,9 +528,14 @@ export function Studio({ onOpenStream }: { onOpenStream?: () => void } = {}) {
               ))}
             </div>
             <span className="key-scale">
-              {channels.find(item => item.id === settings.bassInputId)?.connected
-                ? 'Listening. Add a Bass fretboard source to show the neck in the video.'
-                : 'Assign your bass or interface to this input on the Devices tab.'}
+              {(() => {
+                const input = bassInputFor(settings.bassInputId, channels);
+                if (input === null) return 'No input has a device yet. Choose your bass or interface under Microphone on the left, or on the Devices tab.';
+                if (input !== settings.bassInputId) return `Nothing on that input, so listening to ${findSlot(input)?.label ?? input} instead.`;
+                return sources.some(source => source.kind === 'fretboard')
+                  ? 'Listening. Play a note and it shows on the neck.'
+                  : 'Listening. Add a Bass fretboard source to show the neck in the video.';
+              })()}
             </span>
           </div>
         )}

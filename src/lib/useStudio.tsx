@@ -25,7 +25,7 @@ import {
   getFormat, getResolution, renderSize, type OutputFormatId, type QualityLevel,
 } from './formats';
 import { sceneCompositor, secondaryCompositor } from './compositor';
-import { INPUT_SLOTS } from './inputs';
+import { INPUT_SLOTS, bassInputFor, instrumentForScene } from './inputs';
 import { detectChord, noteName, romanNumeral } from './chords';
 import { NoteTracker, decimate, detectPitch, type TrackedNote } from './pitch';
 import { applySounds } from './sounds';
@@ -210,7 +210,13 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const selectScene = useCallback((id: string) => {
     setActiveSceneId(id);
     setSelectedSourceId(null);
-  }, []);
+    // A scene built around the bass neck is a bass lesson, and one built around
+    // the keyboard a piano lesson: follow it, so the neck is not left waiting
+    // for a bass nobody told the app to listen to.
+    const scene = scenesRef.current.find(item => item.id === id);
+    const wanted = scene ? instrumentForScene(layoutFor(scene, formatRef.current)) : null;
+    if (wanted && wanted !== settingsRef.current.instrument) updateSettings({ instrument: wanted });
+  }, [updateSettings]);
 
   const addScene = useCallback((name?: string) => {
     const scene = createScene(name || `Scene ${scenesRef.current.length + 1}`);
@@ -445,6 +451,16 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     void applySounds(settings.sound, settings.soundLayer, settings.soundLayerMix);
   }, [settingsLoaded, settings.sound, settings.soundLayer, settings.soundLayerMix]);
 
+  // Once, when the saved scenes and settings are in: a session that was left on
+  // a bass scene starts out listening for a bass.
+  const alignedRef = useRef(false);
+  useEffect(() => {
+    if (alignedRef.current || !settingsLoaded || !activeScene) return;
+    alignedRef.current = true;
+    const wanted = instrumentForScene(layoutFor(activeScene, formatRef.current));
+    if (wanted && wanted !== settingsRef.current.instrument) updateSettings({ instrument: wanted });
+  }, [settingsLoaded, activeScene, updateSettings]);
+
   const pluckedRef = useRef(false);
 
   const pluckBass = useCallback((position: FretPosition | null) => {
@@ -491,7 +507,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       while (wanted < rate * 0.085) wanted *= 2;
       if (buffer.length !== wanted) buffer = new Float32Array(new ArrayBuffer(wanted * 4));
 
-      const heard = audioEngine.readChannelWaveform(settings.bassInputId, buffer);
+      const input = bassInputFor(settings.bassInputId, audioEngine.listChannels());
+      const heard = input !== null && audioEngine.readChannelWaveform(input, buffer);
       const factor = Math.max(1, Math.round(rate / 12000));
       const reading = heard ? detectPitch(decimate(buffer, factor), rate / factor) : null;
       const note = tracker.update(reading);
