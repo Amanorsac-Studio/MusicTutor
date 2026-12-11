@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDown, ArrowUp, AudioLines, Camera, CaseSensitive, Guitar, ChevronsDown, ChevronsUp, Circle, Copy, Eye, EyeOff,
+  ArrowDown, ArrowUp, AudioLines, Camera, CaseSensitive, GripVertical, Guitar, ChevronsDown, ChevronsUp, Circle, Copy, Eye, EyeOff,
   Image as ImageIcon, Keyboard, Lock, Maximize, Mic2, Move, Music2, Piano, Plus,
   Radio, RotateCcw, Square, Trash2, Type, Unlock, Video, Volume2,
 } from 'lucide-react';
@@ -14,7 +14,7 @@ import { detectChord, romanNumeral } from '../lib/chords';
 import { formatDuration } from '../lib/settings';
 import {
   cameraRoleRect, centreRect, countSources, createCameraSource, fillCanvas, fitToCanvas,
-  layoutFor, naturalKeyboardHeight, reorder,
+  layoutFor, moveNextTo, naturalKeyboardHeight, reorder,
   type CameraRole, type ChordDisplayMode, type Source, type SourceKind,
 } from '../lib/scene';
 import { FORMAT_IDS, OUTPUT_FORMATS, getFormat, type OutputFormatId } from '../lib/formats';
@@ -78,6 +78,14 @@ export function Studio({ onOpenStream }: { onOpenStream?: () => void } = {}) {
   const layerAction = (direction: 'up' | 'down' | 'top' | 'bottom') => {
     if (!selected || !activeScene) return;
     setSceneSources(reorder(sources, selected.id, direction));
+  };
+
+  // Dragging a row in the Sources list: which row is held, and where it would land.
+  const [dragLayer, setDragLayer] = useState<string | null>(null);
+  const [dropLayer, setDropLayer] = useState<{ id: string; side: 'above' | 'below' } | null>(null);
+  const endLayerDrag = () => { setDragLayer(null); setDropLayer(null); };
+  const moveLayer = (id: string, direction: 'up' | 'down') => {
+    if (activeScene) setSceneSources(reorder(sources, id, direction));
   };
 
   const addMenuEntry = (entry: MenuEntry) => {
@@ -251,12 +259,48 @@ export function Studio({ onOpenStream }: { onOpenStream?: () => void } = {}) {
           {[...sources].reverse().map(source => (
             <div
               key={source.id}
-              className={`layer-row ${source.id === selectedSourceId ? 'selected' : ''}`}
+              className={[
+                'layer-row',
+                source.id === selectedSourceId ? 'selected' : '',
+                dragLayer === source.id ? 'dragging' : '',
+                dropLayer?.id === source.id && dragLayer !== source.id ? `drop-${dropLayer.side}` : '',
+              ].filter(Boolean).join(' ')}
+              title="Drag to reorder, or Alt with the up and down arrows"
               onClick={() => setSelectedSourceId(source.id)}
               role="button"
               tabIndex={0}
-              onKeyDown={event => { if (event.key === 'Enter') setSelectedSourceId(source.id); }}
+              draggable
+              onDragStart={event => {
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', source.name);
+                setDragLayer(source.id);
+              }}
+              onDragOver={event => {
+                if (!dragLayer) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+                const box = event.currentTarget.getBoundingClientRect();
+                // The list reads top layer first, so the upper half of a row is "above".
+                const side = event.clientY < box.top + box.height / 2 ? 'above' : 'below';
+                if (dropLayer?.id !== source.id || dropLayer.side !== side) setDropLayer({ id: source.id, side });
+              }}
+              onDrop={event => {
+                event.preventDefault();
+                if (dragLayer && dropLayer && activeScene) {
+                  setSceneSources(moveNextTo(sources, dragLayer, dropLayer.id, dropLayer.side));
+                }
+                endLayerDrag();
+              }}
+              onDragEnd={endLayerDrag}
+              onKeyDown={event => {
+                if (event.key === 'Enter') setSelectedSourceId(source.id);
+                if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+                  event.preventDefault();
+                  moveLayer(source.id, event.key === 'ArrowUp' ? 'up' : 'down');
+                }
+              }}
             >
+              <GripVertical size={12} className="layer-grip" aria-hidden />
               <button
                 className="layer-toggle"
                 aria-label={`${source.visible ? 'Hide' : 'Show'} ${source.name}`}
@@ -908,7 +952,7 @@ function SourceInspector({
               onChange={value => updateStudioSettings({ bassFrets: Number(value) })}
               options={FRET_CHOICES.map(frets => ({
                 value: String(frets),
-                label: frets === 12 ? '12 · clearest on screen' : frets === 24 ? '24 · the whole neck' : `${frets} frets`,
+                label: frets === 12 ? '12 · biggest notes' : frets === 20 ? '20 · a standard neck' : frets === 24 ? '24 · the whole neck' : `${frets} frets`,
               }))}
             />
           </div>

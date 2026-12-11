@@ -499,6 +499,21 @@ export function reorder(sources: Source[], id: string, direction: ReorderDirecti
 }
 
 /** Stretch a source to fill the whole canvas. */
+/**
+ * Put one source directly above or below another in the stack, for dragging a
+ * row in the layer list. 'above' means drawn over the target.
+ */
+export function moveNextTo(sources: Source[], id: string, targetId: string, side: 'above' | 'below'): Source[] {
+  if (id === targetId) return sources;
+  const moving = sources.find(source => source.id === id);
+  if (!moving || !sources.some(source => source.id === targetId)) return sources;
+  const rest = sources.filter(source => source.id !== id);
+  const at = rest.findIndex(source => source.id === targetId);
+  // Later in the list is higher in the picture.
+  rest.splice(side === 'above' ? at + 1 : at, 0, moving);
+  return rest.every((source, index) => source === sources[index]) ? sources : rest;
+}
+
 export const fillCanvas = (canvas: CanvasSize = LANDSCAPE_CANVAS): Rect =>
   ({ x: 0, y: 0, width: canvas.width, height: canvas.height });
 

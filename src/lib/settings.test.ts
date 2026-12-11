@@ -99,10 +99,10 @@ describe('remembered inputs', () => {
 });
 
 describe('bass settings', () => {
-  it('defaults to piano, four strings and twelve frets', () => {
+  it('defaults to piano, four strings and a standard twenty-fret neck', () => {
     expect(DEFAULT_SETTINGS.instrument).toBe('piano');
     expect(DEFAULT_SETTINGS.bassTuning).toBe('four');
-    expect(DEFAULT_SETTINGS.bassFrets).toBe(12);
+    expect(DEFAULT_SETTINGS.bassFrets).toBe(20);
   });
 
   it('holds the fret count to something a real bass has', () => {

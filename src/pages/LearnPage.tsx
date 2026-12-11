@@ -29,7 +29,7 @@ import { labelNote, labelNotes, type NoteLabelMode } from '../lib/solfa';
 import { noteName } from '../lib/chords';
 import { notesAt, usedRange } from '../lib/transcribe';
 import { BASS_TUNINGS, likelyPosition, positionsFor, type FretPosition } from '../lib/fretboard';
-import { drawFretboard } from '../lib/drawFretboard';
+import { drawFretboard, fretAt } from '../lib/drawFretboard';
 import { PianoRoll } from '../components/PianoRoll';
 import { PianoKeyboard, KEY_RANGES } from '../components/PianoKeyboard';
 import { Waveform } from '../components/Waveform';
@@ -164,6 +164,31 @@ function LearnFretboard({ midi, keyRoot }: { midi: number | null; keyRoot: numbe
   const last = useRef<FretPosition | null>(null);
   const { settings } = useStudio();
   const [size, setSize] = useState({ width: 0, height: 0 });
+  // A note played on the neck with the mouse, shown in place of the song's.
+  const [picked, setPicked] = useState<FretPosition | null>(null);
+  const neckFrets = Math.max(settings.bassFrets, 15);
+  const strings = BASS_TUNINGS[settings.bassTuning].strings;
+
+  const pluck = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = event.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const position = fretAt(
+      { width: canvas.width, height: canvas.height },
+      { strings: strings.length, frets: neckFrets, showReadout: true },
+      ((event.clientX - rect.left) / rect.width) * canvas.width,
+      ((event.clientY - rect.top) / rect.height) * canvas.height,
+    );
+    if (!position || (picked && picked.string === position.string && picked.fret === position.fret)) return;
+    audioEngine.pluckBass(strings[position.string] + position.fret);
+    setPicked(position);
+  };
+  const damp = () => {
+    if (!picked) return;
+    audioEngine.releaseBass();
+    setPicked(null);
+  };
+  useEffect(() => () => audioEngine.releaseBass(), []);
 
   // Drawn at the size it is shown, or the note names come out stretched.
   useEffect(() => {
@@ -185,21 +210,38 @@ function LearnFretboard({ midi, keyRoot }: { midi: number | null; keyRoot: numbe
     canvas.width = Math.round(size.width * ratio);
     canvas.height = Math.round(size.height * ratio);
     const tuning = BASS_TUNINGS[settings.bassTuning];
-    const frets = Math.max(settings.bassFrets, 15);
-    const position = midi === null ? null : likelyPosition(positionsFor(midi, tuning, frets), last.current);
-    if (position) last.current = position;
+    const frets = neckFrets;
+    const heard = midi === null ? null : likelyPosition(positionsFor(midi, tuning, frets), last.current);
+    if (heard) last.current = heard;
+    const position = picked ?? heard;
+    const shown = picked ? tuning.strings[picked.string] + picked.fret : midi;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawFretboard(ctx, { width: canvas.width, height: canvas.height }, {
-      tuning, midi, position, frets,
+      tuning, midi: shown, position, frets,
       keyRoot,
       accidental: settings.accidental,
       accent: '#ffa629',
       background: 'transparent',
       showReadout: true,
     });
-  }, [midi, size, settings.bassTuning, settings.bassFrets, keyRoot, settings.accidental]);
+  }, [midi, picked, neckFrets, size, settings.bassTuning, settings.bassFrets, keyRoot, settings.accidental]);
 
-  return <canvas className="learn-neck" ref={ref} />;
+  return (
+    <canvas
+      className="learn-neck playable"
+      ref={ref}
+      title="Click a string to hear the note"
+      onPointerDown={event => {
+        if (event.button !== 0) return;
+        try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* still plays */ }
+        pluck(event);
+      }}
+      onPointerMove={event => { if (picked && event.buttons & 1) pluck(event); }}
+      onPointerUp={damp}
+      onPointerCancel={damp}
+      onLostPointerCapture={damp}
+    />
+  );
 }
 
 /* ------------------------------------------------------------------ *

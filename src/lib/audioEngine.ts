@@ -922,6 +922,83 @@ export class AudioEngine {
     this.emit(note, true, level);
   }
 
+  /** The one bass string sounding from a click on the neck, if any. */
+  private bassVoice: { oscillators: OscillatorNode[]; gain: GainNode } | null = null;
+
+  /**
+   * Pluck a bass note, for playing the neck with the mouse.
+   *
+   * A bass is one note at a time, so a new pluck cuts the last one off the way
+   * a finger moving along a string does. It is kept apart from the piano voices
+   * so it lights no keys and is not written into a lesson's MIDI.
+   */
+  pluckBass(note: number, velocity = 0.8): void {
+    const ctx = this.ensure();
+    if (!this.synthChannel?.source) return;
+    this.releaseBass(0.012);
+
+    const level = Math.max(0.05, Math.min(1, velocity));
+    const fundamental = frequencyOf(note, this.concertPitch);
+    const now = ctx.currentTime;
+
+    // A plucked string starts bright and loses its top within a moment.
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.Q.value = 1.1;
+    tone.frequency.setValueAtTime(Math.min(5200, fundamental * 14), now);
+    tone.frequency.setTargetAtTime(Math.max(260, fundamental * 2.6), now, 0.16);
+
+    const gain = ctx.createGain();
+    const peak = 0.5 * level;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(peak * 0.45, now + 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0002, now + 4.5);
+
+    // The string itself, a little of the octave for the pick, and a sine
+    // underneath so the low E still has weight on small speakers.
+    const parts: Array<[OscillatorType, number, number]> = [
+      ['sawtooth', 1, 0.55], ['triangle', 2, 0.16], ['sine', 1, 0.9],
+    ];
+    const oscillators = parts.map(([type, ratio, amount]) => {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.value = fundamental * ratio;
+      const part = ctx.createGain();
+      part.gain.value = amount;
+      osc.connect(part);
+      part.connect(type === 'sine' ? gain : tone);
+      osc.start(now);
+      osc.stop(now + 4.6);
+      return osc;
+    });
+    tone.connect(gain);
+    gain.connect(this.synthChannel.source);
+
+    const voice = { oscillators, gain };
+    this.bassVoice = voice;
+    oscillators[0].onended = () => {
+      try { gain.disconnect(); tone.disconnect(); } catch { /* already gone */ }
+      if (this.bassVoice === voice) this.bassVoice = null;
+    };
+  }
+
+  /** Damp the plucked bass note. */
+  releaseBass(seconds = 0.09): void {
+    const voice = this.bassVoice;
+    const ctx = this.context;
+    if (!voice || !ctx) return;
+    this.bassVoice = null;
+    const now = ctx.currentTime;
+    const param = voice.gain.gain;
+    try {
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(Math.max(0.0002, param.value), now);
+      param.exponentialRampToValueAtTime(0.0002, now + seconds);
+      voice.oscillators.forEach(osc => osc.stop(now + seconds + 0.02));
+    } catch { /* already finished */ }
+  }
+
   /** Release a note. Honours the sustain pedal. */
   noteOff(note: number): void {
     const voice = this.voices.get(note);
@@ -994,6 +1071,7 @@ export class AudioEngine {
 
   /** MIDI CC 123. Silences everything without tearing the graph down. */
   allNotesOff(): void {
+    this.releaseBass(0.05);
     [...this.voices.entries()].forEach(([note, voice]) => {
       this.retireVoice(note, voice, 0.08);
       this.emit(note, false, 0);

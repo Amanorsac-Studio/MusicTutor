@@ -79,6 +79,8 @@ export type StudioValue = {
   bassNote: TrackedNote | null;
   /** Where on the neck that note was most likely played. */
   bassPosition: FretPosition | null;
+  /** Play the bass neck by hand: a position plucks it, null damps it. */
+  pluckBass: (position: FretPosition | null) => void;
   /** The project currently open, if one was opened or saved this session. */
   openProject: { name: string; filePath: string } | null;
   /** Write over the open project. Does nothing when none is open. */
@@ -433,8 +435,36 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const [bassPosition, setBassPosition] = useState<FretPosition | null>(null);
   const bassRef = useRef<{ note: TrackedNote | null; position: FretPosition | null }>({ note: null, position: null });
 
+  const pluckedRef = useRef(false);
+
+  const pluckBass = useCallback((position: FretPosition | null) => {
+    if (!position) {
+      if (!pluckedRef.current) return;
+      pluckedRef.current = false;
+      audioEngine.releaseBass();
+      bassRef.current = { note: null, position: null };
+      setBassNote(null);
+      setBassPosition(null);
+      return;
+    }
+    const current = settingsRef.current;
+    const open = BASS_TUNINGS[current.bassTuning].strings[position.string];
+    if (open === undefined) return;
+    const midi = open + position.fret;
+    const note: TrackedNote = {
+      midi, cents: 0, clarity: 1,
+      frequency: current.concertPitch * 2 ** ((midi - 69) / 12),
+    };
+    pluckedRef.current = true;
+    audioEngine.pluckBass(midi);
+    bassRef.current = { note, position };
+    setBassNote(note);
+    setBassPosition(position);
+  }, []);
+
   useEffect(() => {
     if (settings.instrument !== 'bass') {
+      if (pluckedRef.current) return;
       bassRef.current = { note: null, position: null };
       setBassNote(null);
       setBassPosition(null);
@@ -455,6 +485,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       const factor = Math.max(1, Math.round(rate / 12000));
       const reading = heard ? detectPitch(decimate(buffer, factor), rate / factor) : null;
       const note = tracker.update(reading);
+      // A note held with the mouse is not to be wiped by silence on the input.
+      if (pluckedRef.current) return;
 
       const previous = bassRef.current.note;
       const changed = (note?.midi ?? -1) !== (previous?.midi ?? -1);
@@ -510,18 +542,20 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     const bassContext = (chordSymbol?: string, chordNumeral?: string) => {
       const current = settingsRef.current;
       const key = { keyRoot: current.keyRoot, keyMode: current.mode };
-      if (current.instrument !== 'bass') return { chordSymbol, chordNumeral, ...key };
       const { note, position } = bassRef.current;
+      const neck = {
+        midi: note?.midi ?? null,
+        position,
+        tuning: current.bassTuning,
+        keyRoot: current.keyRoot,
+        frets: current.bassFrets,
+      };
+      // Outside bass mode the neck still shows a note plucked with the mouse.
+      if (current.instrument !== 'bass') return { chordSymbol, chordNumeral, bass: neck, ...key };
       return {
         chordSymbol: note ? noteName(note.midi, current.accidental) : undefined,
         chordNumeral: note ? noteDegree(note.midi, current.keyRoot) : undefined,
-        bass: {
-          midi: note?.midi ?? null,
-          position,
-          tuning: current.bassTuning,
-          keyRoot: current.keyRoot,
-          frets: current.bassFrets,
-        },
+        bass: neck,
         ...key,
       };
     };
@@ -906,7 +940,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     scenes, activeSceneId, activeScene, sources, reorderScene,
     selectScene, addScene, restoreDefaultScenes, duplicateScene, renameScene, deleteScene,
     setSceneSources, saveProjectFile, openProjectFile, openProject, updateProject, projectDirty,
-    bassNote, bassPosition,
+    bassNote, bassPosition, pluckBass,
     addSource, updateSource, removeSource, selectedSourceId, setSelectedSourceId,
     activeNotes, noteOn, noteOff, panic,
     recording, elapsedMs, startRecording, stopRecording,
@@ -919,7 +953,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     scenes, activeSceneId, activeScene, sources, reorderScene,
     selectScene, addScene, restoreDefaultScenes, duplicateScene, renameScene, deleteScene,
     setSceneSources, saveProjectFile, openProjectFile, openProject, updateProject, projectDirty,
-    bassNote, bassPosition,
+    bassNote, bassPosition, pluckBass,
     addSource, updateSource, removeSource, selectedSourceId,
     activeNotes, noteOn, noteOff, panic,
     recording, elapsedMs, startRecording, stopRecording, notice,

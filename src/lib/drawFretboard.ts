@@ -57,6 +57,47 @@ export type FretboardOptions = {
 export const fretCentre = (fret: number, frets = FRET_COUNT): number =>
   (fret - 0.5) / frets;
 
+/** Where the neck sits inside its box. Shared by the drawing and by clicks. */
+export function neckGeometry(
+  box: { width: number; height: number }, strings: number, showReadout: boolean,
+) {
+  const { width, height } = box;
+  const readout = showReadout ? height * 0.26 : 0;
+  const pad = Math.min(width, height) * 0.06;
+  // Room at the left for open-string markers, which sit behind the nut.
+  const openRoom = Math.min(width * 0.08, (height - readout) * 0.3);
+  const neckLeft = pad + openRoom;
+  const neckRight = width - pad;
+  const neckTop = readout + pad * 0.6;
+  const neckBottom = height - pad * 1.5;
+  return {
+    readout, pad, openRoom, neckLeft, neckRight, neckTop, neckBottom,
+    neckWidth: neckRight - neckLeft, neckHeight: neckBottom - neckTop, strings,
+  };
+}
+
+/**
+ * The string and fret under a point, so the neck can be played with the mouse.
+ * Left of the nut is the open string. Null when the point is off the neck.
+ */
+export function fretAt(
+  box: { width: number; height: number },
+  options: { strings: number; frets?: number; showReadout: boolean },
+  x: number, y: number,
+): FretPosition | null {
+  if (box.width <= 0 || box.height <= 0 || options.strings <= 0) return null;
+  const frets = clampFrets(options.frets);
+  const g = neckGeometry(box, options.strings, options.showReadout);
+  if (y < g.neckTop || y > g.neckBottom) return null;
+  if (x < g.neckLeft - g.openRoom || x > g.neckRight) return null;
+  const fromBottom = Math.floor(((g.neckBottom - y) / g.neckHeight) * options.strings);
+  const string = Math.max(0, Math.min(options.strings - 1, fromBottom));
+  const fret = x < g.neckLeft
+    ? 0
+    : Math.max(1, Math.min(frets, Math.ceil(((x - g.neckLeft) / g.neckWidth) * frets)));
+  return { string, fret };
+}
+
 export function drawFretboard(
   ctx: CanvasRenderingContext2D,
   box: { width: number; height: number },
@@ -72,17 +113,9 @@ export function drawFretboard(
     ctx.fillRect(0, 0, width, height);
   }
 
-  const readout = options.showReadout ? height * 0.26 : 0;
-  const pad = Math.min(width, height) * 0.06;
-  // Room at the left for open-string markers, which sit behind the nut.
-  const openRoom = Math.min(width * 0.08, (height - readout) * 0.3);
-  const neckLeft = pad + openRoom;
-  const neckRight = width - pad;
-  const neckTop = readout + pad * 0.6;
-  const neckBottom = height - pad * 1.5;
-  const neckWidth = neckRight - neckLeft;
-  const neckHeight = neckBottom - neckTop;
-  const strings = tuning.strings.length;
+  const {
+    readout, pad, openRoom, neckLeft, neckRight, neckTop, neckBottom, neckWidth, neckHeight, strings,
+  } = neckGeometry(box, tuning.strings.length, options.showReadout);
   const stringY = (index: number) =>
     neckBottom - (neckHeight * (index + 0.5)) / strings;
   const fretX = (fret: number) => neckLeft + (neckWidth * fret) / frets;

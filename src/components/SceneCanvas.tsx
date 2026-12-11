@@ -18,7 +18,7 @@ import { cameraHub } from '../lib/cameraHub';
 import { findBackdrop } from '../lib/backdrops';
 import type { Accidental } from '../lib/chords';
 import { drawStaff } from '../lib/drawStaff';
-import { drawFretboard } from '../lib/drawFretboard';
+import { drawFretboard, fretAt } from '../lib/drawFretboard';
 import { drawNotes } from '../lib/drawNotes';
 import { NOTE_CAPTIONS } from '../lib/drawScene';
 import { labelNotes, type NoteLabelMode } from '../lib/solfa';
@@ -256,7 +256,7 @@ export function SceneCanvas({
               opacity: source.opacity,
               borderRadius: `${((source.props.radius ?? 0) / canvas.width) * 100}%`,
             }}
-            onPointerDown={source.kind === 'keyboard' ? undefined : beginMove(source)}
+            onPointerDown={PLAYABLE.includes(source.kind) ? undefined : beginMove(source)}
           >
             <SourceBody
               source={source}
@@ -269,8 +269,8 @@ export function SceneCanvas({
               chordNumeral={chordNumeral}
             />
 
-            {/* A playable keyboard needs a drag strip, since its face plays notes. */}
-            {source.kind === 'keyboard' && !locked && !source.locked && (
+            {/* A playable source needs a drag strip, since its face plays notes. */}
+            {PLAYABLE.includes(source.kind) && !locked && !source.locked && (
               <button
                 className="scene-drag-strip"
                 aria-label={`Move ${source.name}`}
@@ -562,6 +562,9 @@ function CameraView({
   );
 }
 
+/** Sources whose face is played, so only their drag strip moves them. */
+const PLAYABLE: Source['kind'][] = ['keyboard', 'fretboard'];
+
 /**
  * The neck preview, drawn with the recording's own renderer.
  *
@@ -578,8 +581,36 @@ function FretboardView({
   showReadout: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { bassNote, bassPosition, settings } = useStudio();
+  const { bassNote, bassPosition, settings, pluckBass } = useStudio();
   const midi = bassNote?.midi ?? null;
+  const held = useRef<string | null>(null);
+
+  /** The string and fret under the pointer, in the canvas's own pixels. */
+  const under = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = event.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return fretAt(
+      { width: canvas.width, height: canvas.height },
+      { strings: BASS_TUNINGS[settings.bassTuning].strings.length, frets: settings.bassFrets, showReadout },
+      ((event.clientX - rect.left) / rect.width) * canvas.width,
+      ((event.clientY - rect.top) / rect.height) * canvas.height,
+    );
+  };
+  const pluck = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const position = under(event);
+    const key = position ? `${position.string}:${position.fret}` : null;
+    if (!position || key === held.current) return;
+    held.current = key;
+    pluckBass(position);
+  };
+  const damp = () => {
+    if (held.current === null) return;
+    held.current = null;
+    pluckBass(null);
+  };
+  // Let go of the note if the source is removed while a string is held.
+  useEffect(() => () => { if (held.current !== null) pluckBass(null); }, [pluckBass]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -599,7 +630,24 @@ function FretboardView({
     });
   }, [midi, bassPosition, settings.bassTuning, settings.bassFrets, settings.keyRoot, accidental, accent, background, showReadout]);
 
-  return <canvas className="source-staff" ref={ref} width={1400} height={336} />;
+  return (
+    <canvas
+      className="source-staff source-neck"
+      ref={ref}
+      width={1400}
+      height={336}
+      onPointerDown={event => {
+        if (event.button !== 0) return;
+        try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* no capture; still plays */ }
+        pluck(event);
+      }}
+      // Dragging along the neck slides from note to note.
+      onPointerMove={event => { if (held.current !== null && event.buttons & 1) pluck(event); }}
+      onPointerUp={damp}
+      onPointerCancel={damp}
+      onLostPointerCapture={damp}
+    />
+  );
 }
 
 /** The note display preview, drawn with the recording's own renderer. */

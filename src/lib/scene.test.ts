@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  moveNextTo,
   CANVAS_HEIGHT, CANVAS_WIDTH, LANDSCAPE_CANVAS, MIN_SIZE, clampToCanvas, centreRect,
   countSources, createScene, createSource, fitToCanvas, hitTest, layoutFor, normalizeScenes,
   naturalKeyboardHeight, rescaleLayout, reorder, resizeRect, snapRect, whiteKeyCount, withLayout,
@@ -378,5 +379,22 @@ describe('keyboard proportions', () => {
     const canvas = { width: 1080, height: 1920 };
     const keyboard = createSource('keyboard', canvas);
     expect(keyboard.y + keyboard.height).toBeLessThanOrEqual(canvas.height);
+  });
+});
+
+describe('moveNextTo', () => {
+  const stack = (['a', 'b', 'c', 'd'] as const).map(id => ({ id })) as unknown as Parameters<typeof moveNextTo>[0];
+  const order = (list: ReturnType<typeof moveNextTo>) => list.map(source => source.id).join('');
+
+  it('puts a source directly over the one it is dropped above', () => {
+    expect(order(moveNextTo(stack, 'a', 'c', 'above'))).toBe('bcad');
+  });
+  it('puts a source directly under the one it is dropped below', () => {
+    expect(order(moveNextTo(stack, 'd', 'b', 'below'))).toBe('adbc');
+  });
+  it('leaves the stack alone when nothing would move', () => {
+    expect(moveNextTo(stack, 'b', 'a', 'above')).toBe(stack);
+    expect(moveNextTo(stack, 'b', 'b', 'below')).toBe(stack);
+    expect(moveNextTo(stack, 'x', 'a', 'above')).toBe(stack);
   });
 });

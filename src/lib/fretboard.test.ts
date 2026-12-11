@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BASS_TUNINGS, likelyPosition, noteDegree, positionsFor } from './fretboard';
+import { fretAt, fretCentre, neckGeometry } from './drawFretboard';
 
 const four = BASS_TUNINGS.four;
 const five = BASS_TUNINGS.five;
@@ -77,5 +78,29 @@ describe('a longer neck', () => {
 
   it('offers more places for the same note as the neck grows', () => {
     expect(positionsFor(45, four, 24).length).toBeGreaterThan(positionsFor(45, four, 12).length);
+  });
+});
+
+describe('fretAt', () => {
+  const box = { width: 1400, height: 336 };
+  const options = { strings: 4, frets: 12, showReadout: false };
+  const g = neckGeometry(box, 4, false);
+  const yOf = (string: number) => g.neckBottom - (g.neckHeight * (string + 0.5)) / 4;
+  const xOf = (fret: number) => g.neckLeft + g.neckWidth * fretCentre(fret, 12);
+
+  it('finds every fret of every string where the drawing puts it', () => {
+    for (let string = 0; string < 4; string += 1) {
+      for (let fret = 1; fret <= 12; fret += 1) {
+        expect(fretAt(box, options, xOf(fret), yOf(string))).toEqual({ string, fret });
+      }
+    }
+  });
+  it('reads the space behind the nut as the open string', () => {
+    expect(fretAt(box, options, g.neckLeft - g.openRoom * 0.4, yOf(2))).toEqual({ string: 2, fret: 0 });
+  });
+  it('is nothing off the neck', () => {
+    expect(fretAt(box, options, xOf(5), g.neckTop - 5)).toBeNull();
+    expect(fretAt(box, options, g.neckRight + 5, yOf(0))).toBeNull();
+    expect(fretAt({ width: 0, height: 0 }, options, 0, 0)).toBeNull();
   });
 });

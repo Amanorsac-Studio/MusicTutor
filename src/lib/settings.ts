@@ -85,7 +85,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   instrument: 'piano',
   bassInputId: 'inst1',
   bassTuning: 'four',
-  bassFrets: 12,
+  bassFrets: 20,
   inputDevices: {},
   secondaryFormat: 'off',
   faceCameraId: '',
@@ -122,7 +122,7 @@ export function normalizeSettings(raw: unknown): AppSettings {
   ) as Record<string, string>;
   if (result.instrument !== 'bass') result.instrument = 'piano';
   if (result.bassTuning !== 'five') result.bassTuning = 'four';
-  result.bassFrets = Math.max(5, Math.min(24, Math.round(Number(result.bassFrets)) || 12));
+  result.bassFrets = Math.max(5, Math.min(24, Math.round(Number(result.bassFrets)) || 20));
   // A second format that is not a format, or is the same as the first, is off.
   if (!['off', 'landscape', 'portrait', 'square'].includes(result.secondaryFormat)) {
     result.secondaryFormat = 'off';

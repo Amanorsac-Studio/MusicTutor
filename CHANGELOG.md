@@ -8,6 +8,9 @@ The first version under the MusicTutor name, released as a free beta.
 - Build a lesson scene from cameras, a keyboard, a notation staff, a chord
   readout, a note display, a bass neck, text and images, in landscape,
   portrait and square. Two scenes, PIANO and BASS, are there to start from.
+- Play the bass neck with the mouse: click a string to hear the note, drag
+  along it to slide. The neck now shows twenty frets to start with.
+- Drag sources in the list to change which is in front.
 - Record video and MIDI together, and go live to several services at once,
   in two shapes at the same time if you want.
 - A backing-track player with tempo detection, looping by bars, slowing down
