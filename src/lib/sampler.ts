@@ -103,15 +103,26 @@ export const rateFor = (note: number, root: number): number => 2 ** ((note - roo
 /**
  * How loud a velocity is.
  *
- * The recordings are each normalised, so a soft layer is as loud on disk as a
- * hard one; the dynamics have to be put back. Pianos get a wide range, as a
- * real one has; pads and strings a narrow one, as they are played for colour.
+ * Every recording is first brought to the same peak (levelTrim), so this curve
+ * is the whole of the dynamics and the layers only change the tone. A soft
+ * touch on a piano is about 11 dB under a hard one and never vanishes; pads
+ * and strings follow the touch a little less, but clearly.
  */
 export function velocityGain(velocity: number, kind: SoundKind): number {
   const v = Math.max(0, Math.min(1, velocity));
-  if (kind === 'pad' || kind === 'strings') return 0.45 + 0.55 * v;
-  return 0.07 + 0.93 * v ** 1.7;
+  if (kind === 'pad' || kind === 'strings') return 0.2 + 0.8 * v ** 1.3;
+  return 0.05 + 0.95 * v ** 1.6;
 }
+
+/**
+ * The gain that brings a recording to full scale, from its own peak.
+ *
+ * The soft layers of a library are recorded far quieter than the hard ones,
+ * some by more than twenty decibels. Left alone that stacks on top of the
+ * velocity curve and a gentle note all but disappears. The lift is capped so a
+ * near-silent recording is not turned into noise.
+ */
+export const levelTrim = (peakDb: number): number => 10 ** (Math.max(-6, Math.min(30, -peakDb)) / 20);
 
 /** How each kind of sound starts and stops, in seconds. */
 export const ENVELOPES: Record<SoundKind, { attack: number; release: number }> = {
@@ -182,8 +193,7 @@ export class Sampler {
 
       const gain = this.ctx.createGain();
       // Bring each recording to the same peak, then apply the touch.
-      const trim = 10 ** (Math.max(-6, Math.min(6, -zone.peakDb)) / 20);
-      const peak = 0.85 * level * trim * velocityGain(velocity, manifest.kind);
+      const peak = 0.85 * level * levelTrim(zone.peakDb) * velocityGain(velocity, manifest.kind);
       gain.gain.setValueAtTime(0, now);
       gain.gain.linearRampToValueAtTime(peak, now + envelope.attack);
 

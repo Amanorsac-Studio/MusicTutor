@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { createCipheriv, randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { parseSound, pickZone, rateFor, velocityGain, type SoundZone } from './sampler';
+import { levelTrim, parseSound, pickZone, rateFor, velocityGain, type SoundZone } from './sampler';
 import { wantedSounds } from './sounds';
 
 const zone = (root: number, lo: number, hi: number, velLo: number, velHi: number): SoundZone =>
@@ -43,6 +43,19 @@ describe('playing a recording at another pitch', () => {
     expect(velocityGain(1, 'piano')).toBeCloseTo(1, 6);
     expect(velocityGain(0.2, 'piano')).toBeLessThan(velocityGain(0.8, 'piano'));
     expect(velocityGain(0.1, 'pad') / velocityGain(1, 'pad')).toBeGreaterThan(velocityGain(0.1, 'piano') / velocityGain(1, 'piano'));
+  });
+  it('keeps a soft touch audible and a hard one clearly louder, on every kind of sound', () => {
+    const db = (kind: 'piano' | 'ep' | 'pad' | 'strings') => 20 * Math.log10(velocityGain(1, kind) / velocityGain(0.4, kind));
+    for (const kind of ['piano', 'ep', 'pad', 'strings'] as const) {
+      expect(db(kind)).toBeGreaterThan(6);
+      expect(db(kind)).toBeLessThan(16);
+    }
+  });
+  it('brings a quiet recording and a loud one to the same peak', () => {
+    const peak = (peakDb: number) => 10 ** (peakDb / 20) * levelTrim(peakDb);
+    expect(peak(-23.4)).toBeCloseTo(1, 6);
+    expect(peak(-6.1)).toBeCloseTo(1, 6);
+    expect(levelTrim(-80)).toBeCloseTo(10 ** (30 / 20), 6);
   });
 });
 

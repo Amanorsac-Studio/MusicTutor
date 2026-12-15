@@ -11,6 +11,8 @@ The first version under the MusicTutor name, released as a free beta.
 - Five built-in sounds from the MIREKU library: Concert Grand, Imperial Grand,
   Electric Piano, Velvet Pad and Strings. Any two can be layered, with a level
   for the second. The earlier synthesised piano is still there as Classic.
+- The built-in sounds follow your touch: a soft note is quieter and rounder,
+  a hard one louder and brighter, on every sound.
 - Low-latency audio on Windows, in Settings under Audio & MIDI: MusicTutor takes
   the output device for itself so notes sound sooner. Off unless you turn it on.
 - The on-screen keyboard's black keys now sit over the gaps between the white
