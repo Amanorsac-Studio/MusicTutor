@@ -13,3 +13,6 @@ electron/betaConfig.json
 
 # The key the built-in sounds are sealed with. Made by scripts/build-sounds.mjs; never committed.
 electron/soundKey.json
+
+# Installers fetched from the GitHub build for a release; they go to R2, not into the repo.
+release/

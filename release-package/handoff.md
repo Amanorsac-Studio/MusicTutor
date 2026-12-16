@@ -1,15 +1,13 @@
 # MusicTutor 0.1.0
 
-> **DRAFT. Not ready to hand off.** Release step 1 has not passed. The code is pushed and the sound key is set,
-> but GitHub refused to start the build on 2026-12-16: "recent account payments have failed or your spending
-> limit needs to be increased". So the Installers table is empty, and the Security section has one fail and two
-> open questions. Nothing has been uploaded anywhere.
+> **DRAFT, for the studio to read.** The installers are built and fetched. Still open: one Security fail (Windows
+> signing), two open questions, and the recording and brag video. Nothing has been uploaded anywhere.
 
 ## Release
 
 - app: musictutor
 - version: 0.1.0
-- date: (set on the day of the GitHub build)
+- date: 2026-12-16
 - platforms: windows, mac-arm64
 - licensed: no
 - free: yes
@@ -35,8 +33,10 @@ no
 
 | platform | file | bytes | sha256 |
 |---|---|---|---|
-| windows | MusicTutor-0.1.0-Windows.exe | pending the GitHub build | pending |
-| mac-arm64 | MusicTutor-0.1.0-macOS.dmg | pending the GitHub build | pending |
+| windows | MusicTutor-0.1.0-Windows.exe | 197795148 | 50d21415120adf043142d72b45f9864b8b2ce792e83893092d69c6ca75a0bc94 |
+| mac-arm64 | MusicTutor-0.1.0-macOS.dmg | 195721252 | ed3c0abcd7f4a4375008b1ed04eae8cb6dccbb93a85d664d04289c417f4060f2 |
+
+From GitHub build 49714592461 of commit 66806d6 (master, started by hand; the v0.1.0 tag still points at an older commit and has to be moved to 66806d6). The Mac image was signed, notarised, stapled and validated by that build. Neither installer has been installed and run on a machine that has never seen the app (Installer Standard P33).
 
 ## Screenshots
 
@@ -52,7 +52,7 @@ no
 | 08-about.png | About: version and the Beta label |
 | 09-bass.png | Tutorial: the BASS scene with a note played on the neck |
 
-Taken from a local build of the current code. No camera was connected, so the camera frames are hidden in 01 and 09. They are to be retaken from the GitHub build.
+Taken from a local build of the current code. No camera was connected, so the camera frames are hidden in 01 and 09. The app code in that build is the same as in the GitHub build; only the workflow and these notes changed after.
 
 ## Website
 
@@ -74,7 +74,6 @@ Taken from a local build of the current code. No camera was connected, so the ca
 
 ## Still missing from the package
 
-- installers/ from the GitHub build (step 2)
 - recording.mp4, 30 to 90 seconds of the app in use (step 3)
 - brag/brag.mp4, brag/brag.jpg, brag/share-copy.txt (step 4; the /brag tool is not installed here)
 
