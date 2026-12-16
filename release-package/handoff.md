@@ -1,7 +1,8 @@
 # MusicTutor 0.1.0
 
-> **DRAFT. Not ready to hand off.** Release step 1 has not passed: there is no GitHub build for
-> this version yet, so the Installers table is empty, and the Security section has one fail and two
+> **DRAFT. Not ready to hand off.** Release step 1 has not passed. The code is pushed and the sound key is set,
+> but GitHub refused to start the build on 2026-12-16: "recent account payments have failed or your spending
+> limit needs to be increased". So the Installers table is empty, and the Security section has one fail and two
 > open questions. Nothing has been uploaded anywhere.
 
 ## Release
@@ -95,7 +96,7 @@ Checked on a local build on 2026-12-14 and 2026-12-15. To be repeated on the Git
 
 **Secrets**
 - A secret scan of the repo and the built files finds nothing: **open question**. No server key, payment key or private key is in the repo or the build. The build does carry `electron/soundKey.json`, the key that unseals the built-in sounds. It must be in the build for the sounds to play, so it deters copying and no more. It is not in the repo. The studio needs to accept this as a written exception in Security Standard §6, or the sounds ship unsealed.
-- Every new secret is in the server environment and named in the setup notes: **not yet**. `SOUND_KEY` has to be set as a repository secret on Amanorsac-Studio/MusicTutor before the GitHub build; the workflow stops with an error without it.
+- Every new secret is in the server environment and named in the setup notes: **pass**. `SOUND_KEY` is set as a repository secret on Amanorsac-Studio/MusicTutor (2026-12-16); the workflow stops with an error without it.
 
 **Payments**
 - Price from the catalog on the server; success only from a signed webhook: **not applicable**. Free, no payment in the app.
