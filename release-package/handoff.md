@@ -33,10 +33,10 @@ no
 
 | platform | file | bytes | sha256 |
 |---|---|---|---|
-| windows | MusicTutor-1.0.0-Windows.exe | PENDING | PENDING |
-| mac-arm64 | MusicTutor-1.0.0-macOS.dmg | PENDING | PENDING |
+| windows | MusicTutor-1.0.0-Windows.exe | 198865338 | 994d9a3a83c7940ce3af509085cd7e0405fc1a8487cab855196169ef77cdcc23 |
+| mac-arm64 | MusicTutor-1.0.0-macOS.dmg | 196379491 | 9fdaac4c59906b9975b6a106372b9db97a8fa14c0dabe1bf91bfc73acc36017f |
 
-BUILD-NOTE-PENDING
+From GitHub build 49839290062 of tag v1.0.0 (commit a570490), an ordinary build with no test key, on Electron 44.13.0. The Mac image was signed, notarised, stapled and validated by that build. The Windows installer is not signed.
 
 ## Screenshots
 
