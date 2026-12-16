@@ -1,4 +1,4 @@
-MusicTutor 0.1.0 Beta
+MusicTutor 1.0.0
 Amanorsac Studio - amanorsac.studio
 
 WHAT THIS IS
@@ -6,8 +6,8 @@ A lesson studio for music teachers: record and stream tutorials, and learn
 songs by ear with chords, notes and separated instruments.
 
 INSTALLING
-Windows   Run MusicTutor-0.1.0-Windows.exe and follow the installer.
-macOS     Open MusicTutor-0.1.0-macOS.dmg and drag MusicTutor to Applications.
+Windows   Run MusicTutor-1.0.0-Windows.exe and follow the installer.
+macOS     Open MusicTutor-1.0.0-macOS.dmg and drag MusicTutor to Applications.
 
 WHAT GETS INSTALLED
 Standalone   C:\Program Files\MusicTutor\   (the installer lets you change this)
@@ -18,8 +18,7 @@ Windows   Documents\Amanorsac Studio\MusicTutor\
 macOS     ~/Documents/Amanorsac Studio/MusicTutor/
 Uninstalling does not delete these.
 
-BETA
-This is a beta release: free to use, and some things will still be rough.
+KEY AND ACCOUNT
 There is no key and no account in this version.
 
 WHAT USES THE INTERNET

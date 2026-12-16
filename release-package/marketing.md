@@ -1,8 +1,8 @@
-# MusicTutor 0.1.0 Beta: marketing document
+# MusicTutor 1.0.0: marketing document
 
-Amanorsac Studio · amanorsac.studio · Windows and Mac (Apple silicon) · free during the beta
+Amanorsac Studio · amanorsac.studio · Windows and Mac (Apple silicon)
 
-Everything here describes what the 0.1.0 Beta build does. Section 7 lists what must not be claimed yet.
+Everything here describes what the 1.0.0 build does. Section 7 lists what must not be claimed yet.
 
 ## 1. What it is, in one line
 
@@ -62,7 +62,7 @@ Shorter, for a store tile or bio: **Teach it. Record it. Learn any song by ear.*
 ## 5. Ready-to-use copy
 
 **Short description (under 160 characters)**
-Record and stream piano and bass lessons with live keys, chords and notes on screen. Learn any song by ear. Free beta for Windows and Mac.
+Record and stream piano and bass lessons with live keys, chords and notes on screen. Learn any song by ear. For Windows and Mac.
 
 **Store or website description**
 MusicTutor is a lesson studio for music teachers. Set up your cameras, put a keyboard or a bass neck on screen, and play: every key lights up, every chord is named, and it all goes into your recording or your live stream as you teach.
@@ -71,21 +71,21 @@ When you need to learn a song first, open it in the Learn tab. MusicTutor names 
 
 Then share the lesson. Your student opens one file and sees the video with the exact notes you played.
 
-Everything runs on your own computer. No account, and your audio never leaves it. MusicTutor is free while it is in beta.
+Everything runs on your own computer. No account, and your audio never leaves it.
 
 **Three social posts**
-1. Teaching piano online? Your viewers should see the notes, not guess them. MusicTutor lights up every key and names every chord as you play, live in your video. Free beta, Windows and Mac. amanorsac.studio
-2. Drop in a song. Get the chords, the notes, and the bass on its own track. Then mute the keys and play along. That is the Learn tab in MusicTutor. Free beta. amanorsac.studio
-3. Bass players: plug in, play, and the neck on screen shows the note, its name and its number in the key. Record the lesson in landscape, portrait or square. MusicTutor, free beta. amanorsac.studio
+1. Teaching piano online? Your viewers should see the notes, not guess them. MusicTutor lights up every key and names every chord as you play, live in your video. Windows and Mac. amanorsac.studio
+2. Drop in a song. Get the chords, the notes, and the bass on its own track. Then mute the keys and play along. That is the Learn tab in MusicTutor. amanorsac.studio
+3. Bass players: plug in, play, and the neck on screen shows the note, its name and its number in the key. Record the lesson in landscape, portrait or square. MusicTutor. amanorsac.studio
 
 **Email subject lines**
 - See every note you teach
 - Learn any song by ear, faster
-- The lesson studio for piano and bass teachers is in beta
+- The lesson studio for piano and bass teachers is here
 
 ## 6. Screenshots
 
-All in `release-package/screenshots/`, taken from the 0.1.0 Beta build at 1536 × 960.
+All in `release-package/screenshots/`, taken from the 1.0.0 build at 1536 × 960.
 
 **Lead pictures**
 
@@ -104,7 +104,7 @@ All in `release-package/screenshots/`, taken from the 0.1.0 Beta build at 1536 �
 | 05-stream.png | Stream |
 | 06-library.png | Library |
 | 07-settings.png | Settings |
-| 08-about.png | About, with the version and Beta label |
+| 08-about.png | About, with the version |
 
 ![Devices](screenshots/03-devices.png)
 
@@ -127,5 +127,5 @@ What these do not show: a camera picture. The two camera frames are hidden in th
 - **Do not say "ASIO".** MusicTutor does not use ASIO drivers. Say "low-latency audio on Windows" only once the mode has been confirmed by ear on real hardware.
 - **Do not say "studio-quality" or name the instruments the sounds were sampled from.** Call them by their MusicTutor names.
 - **Do not say "works on every Mac".** The Mac build is for Apple silicon only.
-- **Do not promise a price or a release date.** It is a free beta; price is the studio's decision.
-- **Say "beta" wherever the name appears.** Some things are still rough, and the Windows installer is not yet code-signed, so Windows will show a warning when it is run.
+- **Do not state a price.** This build asks for no key; whether it is sold or free is the studio's decision, and the copy above says neither.
+- **The Windows installer is not yet code-signed,** so Windows shows a warning when it is run. Do not call the Windows download "verified" or "signed".

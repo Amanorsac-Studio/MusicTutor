@@ -164,7 +164,7 @@ function createWindow() {
     minHeight: 720,
     frame: false,
     backgroundColor: '#07111b',
-    title: 'MusicTutor Beta',
+    title: 'MusicTutor',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

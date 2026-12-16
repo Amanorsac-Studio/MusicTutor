@@ -3,7 +3,7 @@
   "description": "Lesson studio for music teachers: record and stream tutorials, and learn songs by ear",
   "author": "Amanorsac Studio",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -23,7 +23,7 @@
     "@types/react-dom": "latest",
     "@vitejs/plugin-react": "latest",
     "concurrently": "latest",
-    "electron": "44.0.0",
+    "electron": "44.13.0",
     "electron-builder": "latest",
     "jsdom": "latest",
     "lucide-react": "latest",
