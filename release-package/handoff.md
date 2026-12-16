@@ -41,16 +41,17 @@ no
 
 | file | shows |
 |---|---|
-| 01-tutorial.png | Tutorial: the PIANO scene, sources and the sound picker |
-| 02-learn.png | Learn: before a song is opened |
+| 01-tutorial.png | Tutorial: a chord held on the PIANO scene, keys lit and the chord named |
+| 02-learn.png | Learn: a song open with its chords and its notes on the piano roll |
 | 03-devices.png | Devices: inputs, MIDI and the latency reading |
 | 04-mixer.png | Mixer |
 | 05-stream.png | Stream: services and stream shapes |
 | 06-library.png | Library: recordings |
 | 07-settings.png | Settings |
 | 08-about.png | About: version and the Beta label |
+| 09-bass.png | Tutorial: the BASS scene with a note played on the neck |
 
-Taken from a local build of the current code on a clean profile, with no camera and no song loaded. They are to be retaken from the GitHub build, with a camera in the scene and a song open in Learn.
+Taken from a local build of the current code. No camera was connected, so the camera frames are hidden in 01 and 09. They are to be retaken from the GitHub build.
 
 ## Website
 
@@ -64,6 +65,7 @@ Taken from a local build of the current code on a clean profile, with no camera 
 ## Known issues
 
 - Windows shows a warning when the installer is run, because the Windows installer is not code-signed.
+- Electron is held at version 44, the one the app was tested on.
 - Low-latency audio on Windows has not been confirmed by ear on real hardware. With it on, other apps cannot play through the same device, and recording computer audio in Learn may not work.
 - Chord naming is weaker on dense mixes and on audio recorded from YouTube.
 - Separating a song needs a one-time model download of a few hundred megabytes and takes several minutes per song.
@@ -77,7 +79,7 @@ Taken from a local build of the current code on a clean profile, with no camera 
 
 ## Security
 
-Checked on a local build of commit c7d0ee8 on 2026-12-14. To be repeated on the GitHub build on the day of release.
+Checked on a local build on 2026-12-14 and 2026-12-15. To be repeated on the GitHub build on the day of release.
 
 **Input and output**
 - Every field has a shape and a length cap, enforced on the server; uploads capped: **not applicable**. The app has no server and no uploads. Saved settings are normalised when read.

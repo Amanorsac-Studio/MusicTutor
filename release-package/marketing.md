@@ -20,8 +20,14 @@ Shorter, for a store tile or bio: **Teach it. Record it. Learn any song by ear.*
 
 ## 3. The three things to lead with
 
+![A lesson scene with a chord held: the keys light up, the notes are named above them, and the chord and its number in the key are shown](screenshots/01-tutorial.png)
+
 1. **Your hands, explained on screen.** Play a key and it lights on the on-screen keyboard, the chord is named, and the notes appear on a staff, live, in the video your viewers see. Bass players get a neck that shows the note they are playing and where it sits.
+![Learn: a song open with its chords along the top, its notes on a piano roll and the current note on the keys](screenshots/02-learn.png)
+
 2. **Any song, taken apart.** Drop in a song or a video. MusicTutor names the chords, lays the notes out on a piano roll, and separates the instruments so you can solo the bass or mute the keys and play along. Loop a bar, slow it down, change the key.
+![The BASS scene: the note being played, where it sits on the neck and its number in the key](screenshots/09-bass.png)
+
 3. **It all happens on your computer.** No account. Your audio is never uploaded. The internet is used only for what you start yourself: going live, the YouTube browser, and a one-time download of the instrument-separation model.
 
 ## 4. Features, by tab
@@ -79,20 +85,40 @@ Everything runs on your own computer. No account, and your audio never leaves it
 
 ## 6. Screenshots
 
-In `release-package/screenshots/`, taken from the 0.1.0 Beta build on a clean profile:
+All in `release-package/screenshots/`, taken from the 0.1.0 Beta build at 1536 × 960.
+
+**Lead pictures**
 
 | File | Shows |
 |---|---|
-| 01-tutorial.png | Tutorial tab, PIANO scene, sound picker |
-| 02-learn.png | Learn tab before a song is opened |
-| 03-devices.png | Devices tab |
+| 01-tutorial.png | Tutorial: a Cmaj7 held on the PIANO scene, keys lit, notes named, chord and numeral shown |
+| 02-learn.png | Learn: the opening of Bach's Prelude in C major, chords along the top, notes on the piano roll |
+| 09-bass.png | Tutorial: the BASS scene with G played on the neck |
+
+**Every other screen**
+
+| File | Shows |
+|---|---|
+| 03-devices.png | Devices |
 | 04-mixer.png | Mixer |
-| 05-stream.png | Stream tab |
+| 05-stream.png | Stream |
 | 06-library.png | Library |
 | 07-settings.png | Settings |
 | 08-about.png | About, with the version and Beta label |
 
-These are plain product shots with no camera picture and no song loaded. The lead marketing images still need to be taken with a real camera in the scene and a song open in Learn: the Tutorial tab mid-lesson with keys lit, the Learn tab with chords and the stem mixer, and the BASS scene with a note on the neck.
+![Devices](screenshots/03-devices.png)
+
+![Mixer](screenshots/04-mixer.png)
+
+![Stream](screenshots/05-stream.png)
+
+![Library](screenshots/06-library.png)
+
+![Settings](screenshots/07-settings.png)
+
+![About](screenshots/08-about.png)
+
+What these do not show: a camera picture. The two camera frames are hidden in the lead pictures because no camera was connected. A picture with the teacher's face and hands in the scene is still worth taking for the website's main image. The Bach in the Learn picture is a plain synthesised rendering of a public-domain piece, made for the picture.
 
 ## 7. What not to claim yet
 
