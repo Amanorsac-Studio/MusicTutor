@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { markMelody, notesAt, notesBetween, tidyNotes, usedRange, type RollNote } from './transcribe';
+import { LEAD_IN, WINDOW_SAMPLES, WINDOW_STEP, markMelody, notesAt, notesBetween, tidyNotes, usedRange, windowAudio, type RollNote } from './transcribe';
 
 const note = (start: number, end: number, midi: number, velocity = 0.6): RollNote =>
   ({ start, end, midi, velocity, melody: false });
@@ -167,5 +167,34 @@ describe('usedRange', () => {
 
   it('gives a sensible middle range when there is nothing yet', () => {
     expect(usedRange([])).toEqual({ low: 48, high: 84 });
+  });
+});
+
+describe('windowAudio', () => {
+  // What the network's own library produces: silence first, then a window every step, padded at the end.
+  const reference = (audio: Float32Array) => {
+    const signal = new Float32Array(LEAD_IN + audio.length); signal.set(audio, LEAD_IN);
+    const out: number[][] = [];
+    let start = 0;
+    for (; start + WINDOW_SAMPLES <= signal.length; start += WINDOW_STEP) out.push([...signal.subarray(start, start + WINDOW_SAMPLES)]);
+    for (; start < signal.length; start += WINDOW_STEP) {
+      const row = new Array(WINDOW_SAMPLES).fill(0);
+      signal.subarray(start).forEach((v, i) => { row[i] = v; });
+      out.push(row);
+    }
+    return out;
+  };
+  it.each([1, 5000, 40004, 40005, 100000, 608580, 642628])('matches the library window for window at %i samples', length => {
+    const audio = Float32Array.from({ length }, (_, i) => ((i * 7919) % 2001) / 1000 - 1);
+    const { data, count } = windowAudio(audio);
+    const want = reference(audio);
+    expect(count).toBe(want.length);
+    for (let n = 0; n < count; n += 1) {
+      const row = data.subarray(n * WINDOW_SAMPLES, (n + 1) * WINDOW_SAMPLES);
+      for (const i of [0, 1, LEAD_IN - 1, LEAD_IN, 20000, WINDOW_SAMPLES - 2, WINDOW_SAMPLES - 1]) expect(row[i]).toBeCloseTo(want[n][i], 6);
+    }
+  });
+  it('makes seventeen windows of a song the graphics card could not join', () => {
+    expect(windowAudio(new Float32Array(608580)).count).toBe(17);
   });
 });

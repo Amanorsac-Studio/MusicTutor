@@ -168,6 +168,35 @@ export function usedRange(notes: RollNote[]): { low: number; high: number } {
  * The network
  * ------------------------------------------------------------------ */
 
+/** The network hears the audio in windows of this many samples, each starting this far after the last. */
+export const WINDOW_SAMPLES = 43844;
+export const WINDOW_STEP = 36164;
+/** Silence put before the audio, so the first notes fall inside a window and not on its edge. */
+export const LEAD_IN = 3840;
+
+/**
+ * Cut audio into the overlapping windows the network takes, the last ones
+ * filled out with silence.
+ *
+ * The network's own library does this on the graphics card by joining the
+ * windows together, and that join fails outright for some numbers of windows
+ * (seventeen, on Intel graphics: any song around twenty-seven seconds). This
+ * is the same arithmetic done in plain memory, which cannot fail that way.
+ */
+export function windowAudio(audio: Float32Array): { data: Float32Array; count: number } {
+  const size = LEAD_IN + audio.length;
+  const count = size <= 0 ? 0 : Math.max(1, Math.ceil(size / WINDOW_STEP));
+  const data = new Float32Array(count * WINDOW_SAMPLES);
+  for (let n = 0; n < count; n += 1) {
+    // Where this window starts in the audio itself; negative inside the lead-in.
+    const from = n * WINDOW_STEP - LEAD_IN;
+    const first = Math.max(0, from);
+    const last = Math.min(audio.length, from + WINDOW_SAMPLES);
+    if (last > first) data.set(audio.subarray(first, last), n * WINDOW_SAMPLES + (first - from));
+  }
+  return { data, count };
+}
+
 /** Mix to mono and resample to what the network expects. */
 export async function prepareAudio(buffer: AudioBuffer): Promise<Float32Array> {
   const length = Math.ceil(buffer.duration * MODEL_RATE);
@@ -227,7 +256,13 @@ function loadRuntime(): Promise<Runtime> {
       generatedBy: topology.generatedBy,
       convertedBy: topology.convertedBy,
     }));
-    return { pitch: new tools.BasicPitch(model), tools };
+    const pitch = new tools.BasicPitch(model);
+    // Window the audio here and not on the graphics card; see windowAudio.
+    (pitch as unknown as { prepareData: (audio: Float32Array) => Promise<[unknown, number]> }).prepareData = async audio => {
+      const { data, count } = windowAudio(audio);
+      return [tf.tensor3d(data, [count, WINDOW_SAMPLES, 1]), audio.length];
+    };
+    return { pitch, tools };
   })();
   // A failed load should be retried next time, not remembered forever.
   runtime.catch(() => { runtime = null; });

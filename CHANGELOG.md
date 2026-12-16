@@ -28,6 +28,8 @@ The first version under the MusicTutor name, released as a free beta.
   what it is in the key.
 
 **Learn**
+- Notes are now found in songs of every length. Some lengths, around twenty-seven
+  seconds among them, gave an error and an empty piano roll.
 - Open a song or a video to see its chords and its notes on a piano roll,
   then loop, slow down and transpose any part of it.
 - Separate a song into bass, keys, guitar, vocals, drums and the rest. Mute
