@@ -1,5 +1,12 @@
 # MusicTutor - what changed
 
+## 1.0.1
+
+- MusicTutor now asks for your licence key the first time it opens. The key is in
+  My Apps on amanorsac.studio. It is asked for once on each computer, and the app
+  then works for 30 days at a time without the internet.
+- Settings > About can deactivate a computer, so the key can move to another.
+
 ## 1.0.0
 
 The first version under the MusicTutor name.

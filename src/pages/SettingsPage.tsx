@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FolderOpen, Gauge, Radio, RotateCcw, Save, Settings as SettingsIcon, Zap } from 'lucide-react';
 import { APP_VERSION, RELEASE_STAGE } from '../lib/version';
 import { openExternal } from '../lib/openExternal';
+import { LicenseSection } from '../components/LicenseGate';
 import { Select } from '../components/Select';
 import { Toggle } from '../components/common';
 import { useStudio } from '../lib/useStudio';
@@ -299,6 +300,7 @@ function About() {
         MusicTutor includes open-source software; the notices are installed beside the
         application as THIRD_PARTY_NOTICES.txt. Copyright © 2026 Amanorsac Studio.
       </p>
+      <LicenseSection />
     </>
   );
 }

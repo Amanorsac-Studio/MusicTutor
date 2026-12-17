@@ -14,6 +14,7 @@ import { LearnPage } from './pages/LearnPage';
 import { learnPlayer, trackPlayer } from './lib/player';
 import { learnSession } from './lib/learn';
 import { TestBuildGate } from './components/TestBuildGate';
+import { LicenseGate, setRecordingForLicense } from './components/LicenseGate';
 import { RELEASE_STAGE } from './lib/version';
 import { formatDuration } from './lib/settings';
 
@@ -48,6 +49,11 @@ function Shell() {
   } = useStudio();
 
   const desktop = window.pianoTutorDesktop;
+
+  useEffect(() => {
+    setRecordingForLicense(recording);
+    return () => setRecordingForLicense(false);
+  }, [recording]);
 
   // A lesson file opened from outside the app — double-clicked in a folder, or
   // opened while the app was already running — goes straight to the Learn tab.
@@ -186,9 +192,11 @@ function Shell() {
 export default function App() {
   return (
     <TestBuildGate>
-      <StudioProvider>
-        <Shell />
-      </StudioProvider>
+      <LicenseGate>
+        <StudioProvider>
+          <Shell />
+        </StudioProvider>
+      </LicenseGate>
     </TestBuildGate>
   );
 }

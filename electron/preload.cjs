@@ -36,6 +36,14 @@ contextBridge.exposeInMainWorld('pianoTutorDesktop', {
   restartApp: () => ipcRenderer.invoke('app:restart'),
   listSounds: () => ipcRenderer.invoke('sounds:list'),
   loadSound: (id) => ipcRenderer.invoke('sounds:load', id),
+  licenseStatus: () => ipcRenderer.invoke('license:status'),
+  activateLicense: (key) => ipcRenderer.invoke('license:activate', key),
+  deactivateLicense: () => ipcRenderer.invoke('license:deactivate'),
+  onLicenseStatus: (handler) => {
+    const listener = (_event, status) => handler(status);
+    ipcRenderer.on('license:changed', listener);
+    return () => ipcRenderer.removeListener('license:changed', listener);
+  },
   betaStatus: () => ipcRenderer.invoke('beta:status'),
   betaActivate: (key) => ipcRenderer.invoke('beta:activate', key),
   shareLesson: (videoPath) => ipcRenderer.invoke('lesson:share', videoPath),

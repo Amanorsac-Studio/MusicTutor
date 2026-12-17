@@ -1,4 +1,4 @@
-MusicTutor 1.0.0
+MusicTutor 1.0.1
 Amanorsac Studio - amanorsac.studio
 
 WHAT THIS IS
@@ -6,8 +6,8 @@ A lesson studio for music teachers: record and stream tutorials, and learn
 songs by ear with chords, notes and separated instruments.
 
 INSTALLING
-Windows   Run MusicTutor-1.0.0-Windows.exe and follow the installer.
-macOS     Open MusicTutor-1.0.0-macOS.dmg and drag MusicTutor to Applications.
+Windows   Run MusicTutor-1.0.1-Windows.exe and follow the installer.
+macOS     Open MusicTutor-1.0.1-macOS.dmg and drag MusicTutor to Applications.
 
 WHAT GETS INSTALLED
 Standalone   C:\Program Files\MusicTutor\   (the installer lets you change this)
@@ -18,12 +18,19 @@ Windows   Documents\Amanorsac Studio\MusicTutor\
 macOS     ~/Documents/Amanorsac Studio/MusicTutor/
 Uninstalling does not delete these.
 
-KEY AND ACCOUNT
-There is no key and no account in this version.
+YOUR LICENCE KEY
+MusicTutor asks for your licence key the first time it opens. You will find it
+in My Apps on amanorsac.studio, or in Amanorsac Hub. It looks like
+MUSI-XXXX-XXXX-XXXX. After that it opens by itself, and works for 30 days at a
+time without the internet. To move to another computer, open Settings > About
+and choose "Deactivate this device" first.
 
 WHAT USES THE INTERNET
-Only what you start yourself: going live to a streaming service, the YouTube
-browser in the Learn tab, and a one-time download of the instrument
+The licence check, about once an hour while the app is open. It sends your
+licence key, a random id made for this computer, and the computer's name, so you
+can recognise it in My Apps.
+Everything else is what you start yourself: going live to a streaming service,
+the YouTube browser in the Learn tab, and a one-time download of the instrument
 separation model the first time you use it. Your audio never leaves your
 computer.
 

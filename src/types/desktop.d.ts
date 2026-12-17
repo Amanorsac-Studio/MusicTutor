@@ -33,6 +33,23 @@ export type BetaStatus = {
   wrongKey?: boolean;
 };
 
+/** Where the licence stands. The key itself is never sent to the window. */
+export type LicenseStatus = {
+  state: 'licensed' | 'locked';
+  /** A key is stored here, whether or not it opens the app just now. */
+  hasKey: boolean;
+  checking: boolean;
+  /** Why it is locked, in words fit to show. */
+  message: string;
+  /** A trial or beta that has run out. */
+  ended: boolean;
+  productPage: string;
+  /** Present when the licence has an end. */
+  term?: { kind: 'trial' | 'beta'; daysLeft: number };
+  /** Present when the app has been offline so long it will stop on this date. */
+  connectBy?: number;
+};
+
 export type DesktopBridge = {
   isDesktop: boolean;
   minimize: () => void;
@@ -109,6 +126,11 @@ export type DesktopBridge = {
   listSounds?: () => Promise<Array<{ id: string; name: string; kind: string }>>;
   /** One sound, unsealed, or null when it is not there. */
   loadSound?: (id: string) => Promise<ArrayBuffer | null>;
+  /** The licence, held and checked in the desktop shell. */
+  licenseStatus?: () => Promise<LicenseStatus>;
+  activateLicense?: (key: string) => Promise<LicenseStatus>;
+  deactivateLicense?: () => Promise<{ ok: boolean; status: LicenseStatus }>;
+  onLicenseStatus?: (handler: (status: LicenseStatus) => void) => () => void;
   betaStatus?: () => Promise<BetaStatus>;
   betaActivate?: (key: string) => Promise<BetaStatus>;
   /** Pack a recording and its MIDI into one file, asking where to put it. Null if cancelled. */

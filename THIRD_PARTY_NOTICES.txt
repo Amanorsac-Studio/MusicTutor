@@ -1,4 +1,4 @@
-MusicTutor 1.0.0 - third-party notices
+MusicTutor 1.0.1 - third-party notices
 Amanorsac Studio - amanorsac.studio
 
 MusicTutor is built on the open-source software below. Each remains under its
