@@ -91,7 +91,12 @@ describe('tempo detection', () => {
 
   it('is not confident about noise', () => {
     const noise = new Float32Array(22050 * 8);
-    for (let i = 0; i < noise.length; i++) noise[i] = Math.random() * 2 - 1;
+    // The same noise every run: fresh noise now and then has a beat in it by chance.
+    let seed = 1;
+    for (let i = 0; i < noise.length; i++) {
+      seed = (seed * 48271) % 2147483647;
+      noise[i] = (seed / 2147483647) * 2 - 1;
+    }
     expect(detectTempo(noise, 22050).confidence).toBeLessThan(0.5);
   });
 

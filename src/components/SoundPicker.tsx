@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Layers, Music2 } from 'lucide-react';
 import { Select } from './Select';
 import { CLASSIC, listSounds, type SoundInfo } from '../lib/sounds';
+import { openUnlock, useFree } from '../lib/license';
 import { useStudio } from '../lib/useStudio';
 
 /**
@@ -13,6 +14,7 @@ import { useStudio } from '../lib/useStudio';
  */
 export function SoundPicker() {
   const { settings, updateSettings } = useStudio();
+  const free = useFree();
   const [sounds, setSounds] = useState<SoundInfo[]>([]);
 
   useEffect(() => {
@@ -46,7 +48,17 @@ export function SoundPicker() {
           />
         </span>
       </label>
-      {sampled && (
+      {sampled && free && (
+        <label>
+          <Layers size={16} />
+          <span>Layer with
+            <button type="button" className="subtle-btn" onClick={() => openUnlock('Playing two sounds together is part of the full version.')}>
+              Full version only
+            </button>
+          </span>
+        </label>
+      )}
+      {sampled && !free && (
         <label>
           <Layers size={16} />
           <span>Layer with

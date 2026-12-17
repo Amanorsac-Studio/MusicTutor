@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { FolderOpen, Gauge, Radio, RotateCcw, Save, Settings as SettingsIcon, Zap } from 'lucide-react';
 import { APP_VERSION, RELEASE_STAGE } from '../lib/version';
 import { openExternal } from '../lib/openExternal';
-import { LicenseSection } from '../components/LicenseGate';
+import { LicenseSection } from '../components/License';
 import { Select } from '../components/Select';
 import { Toggle } from '../components/common';
 import { useStudio } from '../lib/useStudio';

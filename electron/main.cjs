@@ -4,11 +4,12 @@ const os = require('os');
 const path = require('path');
 const { Streamer, ffmpegPath } = require('./streamer.cjs');
 const { scanPlugins, launchPlugin } = require('./plugins.cjs');
-const { StemSeparator, STEMS } = require('./stems.cjs');
+const { StemSeparator, STEMS, fingerprint } = require('./stems.cjs');
 const { writeLesson, EXTENSION: LESSON_EXTENSION } = require('./lessonBundle.cjs');
 const { BetaGate } = require('./beta.cjs');
 const { SoundShelf } = require('./sounds.cjs');
 const { LicenseClient, SERVER: LICENSE_SERVER } = require('./license.cjs');
+const { FreeSongs, TestStreams } = require('./freeLimits.cjs');
 
 /** The last scan, so a launch can only ever start something we found. */
 let knownPlugins = [];
@@ -289,8 +290,8 @@ app.whenReady().then(() => {
   ipcMain.handle('beta:status', async () => betaGate.status());
   ipcMain.handle('beta:activate', async (_event, key) => betaGate.activate(key));
 
-  // The licence. Decided here and only shown by the window, so the parts of the
-  // app that live in this process ask it directly, whatever the window says.
+  // The licence. Decided here and only shown by the window, so the limits of the
+  // free version that live in this process hold whatever the window says.
   const licence = new LicenseClient({
     folder: app.getPath('userData'),
     vault: {
@@ -304,27 +305,36 @@ app.whenReady().then(() => {
     label: os.hostname(),
     // Another server can be named only while developing, never in an installed copy.
     server: (!app.isPackaged && process.env.AMANORSAC_LICENSE_URL) || LICENSE_SERVER,
-    onChange: status => {
-      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('license:changed', status);
-    },
+    onChange: () => tellWindow('license:changed', licenceStatus()),
+  });
+  const tellWindow = (channel, value) => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, value);
+  };
+  const freeSongs = new FreeSongs({
+    read: () => licence.readSecret('free-songs.dat'),
+    write: text => licence.writeSecret('free-songs.dat', text),
+  });
+  const licenceStatus = () => ({ ...licence.status(), freeSongsLeft: freeSongs.left });
+  const testStreams = new TestStreams({
+    isLicensed: () => licence.isLicensed(),
+    onEnd: () => tellWindow('license:limit', 'stream'),
   });
   licence.start();
-  const licensed = work => async (...args) => {
-    if (!licence.isLicensed()) throw new Error('MusicTutor needs its licence key first.');
-    return work(...args);
-  };
-  ipcMain.handle('license:status', async () => licence.status());
-  ipcMain.handle('license:activate', async (_event, key) => licence.activate(String(key ?? '').slice(0, 64)));
-  ipcMain.handle('license:deactivate', async () => licence.deactivate());
+  ipcMain.handle('license:status', async () => licenceStatus());
+  ipcMain.handle('license:activate', async (_event, key) => {
+    await licence.activate(String(key ?? '').slice(0, 64));
+    return licenceStatus();
+  });
+  ipcMain.handle('license:deactivate', async () => ({ ok: (await licence.deactivate()).ok, status: licenceStatus() }));
 
   // The built-in sounds, beside the app when installed and in the project when not.
   const soundShelf = new SoundShelf(app.isPackaged
     ? path.join(process.resourcesPath, 'sounds')
     : path.join(__dirname, '..', 'sounds'));
   ipcMain.handle('sounds:list', async () => soundShelf.list());
-  ipcMain.handle('sounds:load', licensed(async (_event, id) => {
+  ipcMain.handle('sounds:load', async (_event, id) => {
     try { return await soundShelf.load(String(id)); } catch { return null; }
-  }));
+  });
 
   ipcMain.on('window:minimize', () => mainWindow?.minimize());
   ipcMain.on('window:maximize', () => (mainWindow?.isMaximized() ? mainWindow.unmaximize() : mainWindow?.maximize()));
@@ -476,9 +486,14 @@ app.whenReady().then(() => {
     return streamers[key];
   };
 
-  ipcMain.handle('stream:start', licensed(async (_event, targets, options) =>
-    streamerFor(options && options.output).start(targets, options)));
+  ipcMain.handle('stream:start', async (_event, targets, options) => {
+    const output = options && options.output === 'secondary' ? 'secondary' : 'primary';
+    const result = streamerFor(output).start(targets, options);
+    if (result.ok) testStreams.started(output, streamerFor(output));
+    return result;
+  });
   ipcMain.handle('stream:stop', async (_event, output) => {
+    testStreams.stopped(output);
     if (output) return streamerFor(output).stop();
     // No output named means stop everything.
     return Object.values(streamers).reduce(
@@ -532,18 +547,27 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('stems:status', async () => ({ ...stemFiles.status(), busy: stemJobs.size > 0 }));
-  ipcMain.handle('stems:download', licensed(async () => {
+  ipcMain.handle('stems:download', async () => {
     await askStemWorker({ type: 'download' });
     return true;
-  }));
-  ipcMain.handle('stems:separate', licensed(async (_event, left, right) => {
+  });
+  ipcMain.handle('stems:separate', async (_event, left, right) => {
     if (!(left instanceof ArrayBuffer) || !(right instanceof ArrayBuffer) || left.byteLength !== right.byteLength) {
       throw new Error('Separation needs two channels of the same length.');
     }
     if (stemJobs.size) throw new Error('A song is already being separated.');
+    // A song already separated opens again for anyone; only new ones are counted.
+    const id = fingerprint(new Float32Array(left), new Float32Array(right));
+    if (!licence.isLicensed() && !stemFiles.cacheFor(id).complete && !freeSongs.allows(id)) {
+      throw new Error('You have separated the three songs the free version allows. The full version has no limit.');
+    }
     const result = await askStemWorker({ type: 'separate', left, right });
+    if (!licence.isLicensed() && !result.cached) {
+      freeSongs.count(result.id);
+      tellWindow('license:changed', licenceStatus());
+    }
     return { id: result.id, cached: result.cached, stems: STEMS };
-  }));
+  });
   ipcMain.handle('stems:cancel', async () => { stemWorker?.postMessage({ type: 'cancel' }); });
   // The renderer names a song by its fingerprint and a stem by name; the path
   // is built here, so it can never be pointed at anything else on the disk.

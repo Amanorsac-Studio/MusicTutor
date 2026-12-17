@@ -10,17 +10,17 @@
 - date: 2026-12-17
 - platforms: windows, mac-arm64
 - licensed: yes
-- free: no
-- price: 49 USD in the Christmas sale, 98 USD after, as already set on the store
+- free: free to download and use with limits; the full version is sold (the catalogue has no setting for this yet, see For the studio to decide)
+- price: full version 49 USD in the Christmas sale, 98 USD after, as already set on the store
 
 ## What's new
 
-- MusicTutor asks for your licence key the first time it opens. The key is in My Apps. It works for 30 days at a time without the internet, and Settings > About can deactivate a computer so the key can move.
+- Free to use, with limits: one-minute recordings and test streams carrying a "Made with MusicTutor" mark, three songs separated, one sound at a time. A licence key from My Apps removes them all at once.
 - First release under the MusicTutor name.
 - Record and stream piano and bass lessons with a live keyboard or bass neck, chord names and notation on screen, in landscape, portrait and square.
 - Learn a song: open a song or video to see its chords and notes, loop it, slow it down, change its key.
 - Separate a song into bass, keys, guitar, vocals, drums and the rest, and play along with the part you are learning muted.
-- Five built-in sounds (Concert Grand, Imperial Grand, Electric Piano, Velvet Pad, Strings) that follow your touch; any two can be layered.
+- Five built-in sounds (Concert Grand, Imperial Grand, Electric Piano, Velvet Pad, Strings) that follow your touch; any two can be layered in the full version.
 - Bass mode: play a bass and see the note, where it sits on the neck, and what it is in the key. The neck can also be played with the mouse.
 - Share a lesson as one file holding the recording and the notes played in it.
 - Watch YouTube inside the app with the chord named as it plays.
@@ -37,7 +37,7 @@ no
 | windows | MusicTutor-1.0.1-Windows.exe | PENDING | PENDING |
 | mac-arm64 | MusicTutor-1.0.1-macOS.dmg | PENDING | PENDING |
 
-Pending the GitHub build of v1.0.1. The 1.0.0 installers ask for no key and must come off the store when these replace them.
+Pending the GitHub build of v1.0.1. The 1.0.0 installers have no limits and ask for no key, and must come off the store when these replace them.
 
 ## Licence
 
@@ -45,20 +45,24 @@ License Integration Standard §9, checked on 2026-12-17 on a local Windows packa
 
 | # | check | result |
 |---|---|---|
-| A1 | New computer: key screen appears | pass |
+| A1 | New computer: key screen appears | **changed on purpose**: the app opens as the free version, with Unlock in the header |
 | A2 | Wrong key: says not recognised, nothing stored | pass, live server |
-| A3 | Real key: app opens without restarting, proof stored | stand-in only |
+| A3 | Real key: limits lift without restarting, proof stored | stand-in only |
 | A4 | Computer listed in My Apps | not run, needs a real key |
-| A5 | Reopens with no internet | stand-in only |
+| A5 | Still the full version with no internet | stand-in only |
 | A6 | Fresh "last seen" after a heartbeat | not run, needs a real key |
 | A7 | Removed in My Apps, then reopened: takes its seat again | not run, needs a real key |
 | A8 | Both seats used: names the two computers | stand-in only |
-| A9 | Deactivate: key screen returns, key and proof gone | stand-in only; My Apps not checked |
+| A9 | Deactivate: back to the free version, key and proof gone | stand-in only; My Apps not checked |
 | A10 | Bundles | not applicable |
 | A11 | Studio public key in the build, once, and no other | pass |
 | A12 | Server is amanorsac.studio, no localhost in the licence path | pass |
 
 The key and proof are sealed with the system key store (Electron safeStorage: DPAPI on Windows, Keychain on Mac). On Windows that seals under a key DPAPI protects, so the standard's per-product entropy string is not used. A key for another of the studio's apps is refused, because the signed proof does not say which product it is for. Nothing has been checked on a Mac.
+
+**Departure from the standard.** R8 says the app must refuse to run once the 30 offline days are over. MusicTutor goes back to the free version instead, by the studio's decision of 2026-12-17.
+
+**Free version, checked on the packaged Windows app:** a recording stopped by itself at one minute and was saved (59.9 s); a test stream to a receiver on the same computer was cut at one minute; the mark is in the saved video; a fourth song was refused, also after a restart, while an already separated one opened again; a key typed 20 seconds into a recording (stand-in server) let it run on past a minute without the mark. The stream cut-off and the song count are kept in the app's main process; the recording limit, the mark and the one-sound limit are kept in its window. None of them would stop somebody who changes the app's code.
 
 ## Screenshots
 
@@ -82,7 +86,7 @@ Taken on 2026-12-16 from a local build of the 1.0.0 code, before Electron moved 
 - Do not say "ASIO". The app does not use ASIO drivers.
 - Do not name the instruments the built-in sounds were sampled from. Use the MusicTutor names.
 - The Mac build is for Apple silicon only.
-- The catalogue entry must say licensed: yes from this version on. The product page should say a key is needed and where to find it.
+- The product page needs a free download beside Buy, the list of free limits, and where to find the key.
 - Do not call the Windows download signed or verified.
 
 ## Known issues
@@ -124,7 +128,7 @@ Security Standard v1.0 (AMS-SEC-001), §5, every line. Checked on 2026-12-16 on 
 - A refused or abandoned payment records nothing and tells the buyer: **not applicable**.
 
 **Privacy**
-- Nothing tracks before consent; no session replay; a new third-party script is in privacy policy §5: **pass**. No analytics, telemetry or third-party script. The interface makes no outside request (the font it used to fetch from Google now ships inside the app). The licence check runs at start and about hourly, and sends amanorsac.studio the licence key, a random device id and the computer's name; the README and the installer's licence text say so. Every other outside call happens only when the person starts it: YouTube in Learn, YouTube live chat with their own key, the streaming services they go live to, and the one-time model download.
+- Nothing tracks before consent; no session replay; a new third-party script is in privacy policy §5: **pass**. No analytics, telemetry or third-party script. The interface makes no outside request (the font it used to fetch from Google now ships inside the app). Once a key has been entered, the licence check runs at start and about hourly, and sends amanorsac.studio the licence key, a random device id and the computer's name; the README and the installer's licence text say so. Every other outside call happens only when the person starts it: YouTube in Learn, YouTube live chat with their own key, the streaming services they go live to, and the one-time model download.
 - Terms, privacy policy and cookie notice linked from the app or page; account deletion reachable: **pass**. Website, licence terms and privacy are linked from Settings, About. No accounts.
 
 **AI services**
@@ -140,4 +144,5 @@ Security Standard v1.0 (AMS-SEC-001), §5, every line. Checked on 2026-12-16 on 
 1. **Who owns the recordings behind the five sounds.** The MIREKU libraries' own notes say the audio was imported unchanged from third-party Yamaha-format libraries ("Viena Grand 88v2", "NRD White Grand", "JM Symphoniq", "Montage Triton Library", "Pack EpFM2"). The repository is now public with the sealed sound files in it. If the studio does not hold the right to redistribute those recordings, the sounds must come out.
 2. Windows code signing: buy a certificate, or accept the warning in writing.
 3. The sound key in the build: accept as an exception, or ship the sounds unsealed.
-4. The GitHub repository is public, so anyone can read and build the app from source with the licence check removed, and anyone signed in to GitHub can download the installers kept on its Actions page, including the 1.0.0 ones that ask for no key.
+4. How the store offers a free download and a paid key for the same app. Today its catalogue marks an app as either free or sold, so the website needs a change before this version goes up.
+5. The GitHub repository is public, so anyone can read and build the app from source with the licence check removed, and anyone signed in to GitHub can download the installers kept on its Actions page, including the 1.0.0 ones that ask for no key.

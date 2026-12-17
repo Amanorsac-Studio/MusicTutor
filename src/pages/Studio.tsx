@@ -9,6 +9,7 @@ import { TrackPanel } from '../components/TrackPanel';
 import { SecondShapePreview } from '../components/SecondShapePreview';
 import { DeviceSelect, Select } from '../components/Select';
 import { Meter, formatDb } from '../components/common';
+import { useFree } from '../lib/license';
 import { useStudio } from '../lib/useStudio';
 import { detectChord, romanNumeral } from '../lib/chords';
 import { formatDuration } from '../lib/settings';
@@ -1187,6 +1188,7 @@ function GoLiveButton({
   onNotice: (message: string) => void;
   onOpenStream?: () => void;
 }) {
+  const free = useFree();
   const [status, setStatus] = useState<StreamStatus>(EMPTY_STATUS);
   const [busy, setBusy] = useState(false);
 
@@ -1218,11 +1220,11 @@ function GoLiveButton({
       className={`go-live ${live ? 'active' : ''}`}
       onClick={() => void toggle()}
       disabled={busy}
-      title={live ? 'Stop streaming' : 'Go live'}
+      title={live ? 'Stop streaming' : free ? 'Start a one-minute test stream' : 'Go live'}
       aria-label={live ? 'Stop streaming' : 'Go live'}
     >
       {live ? <Square size={15} fill="currentColor" /> : <Radio size={17} />}
-      <small>{busy ? '…' : live ? 'LIVE' : 'GO LIVE'}</small>
+      <small>{busy ? '…' : live ? 'LIVE' : free ? 'TEST' : 'GO LIVE'}</small>
     </button>
   );
 }

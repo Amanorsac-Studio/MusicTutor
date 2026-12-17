@@ -14,7 +14,7 @@ import { LearnPage } from './pages/LearnPage';
 import { learnPlayer, trackPlayer } from './lib/player';
 import { learnSession } from './lib/learn';
 import { TestBuildGate } from './components/TestBuildGate';
-import { LicenseGate, setRecordingForLicense } from './components/LicenseGate';
+import { FreeBadge, LicenseRibbon, UnlockWindow } from './components/License';
 import { RELEASE_STAGE } from './lib/version';
 import { formatDuration } from './lib/settings';
 
@@ -36,6 +36,7 @@ function Brand() {
       <span className="brand-bars" aria-hidden="true">▮▮▮▮</span>
       <strong>Music<span>Tutor</span></strong>
       {RELEASE_STAGE && <em className="brand-stage">{RELEASE_STAGE}</em>}
+      <FreeBadge />
     </div>
   );
 }
@@ -49,11 +50,6 @@ function Shell() {
   } = useStudio();
 
   const desktop = window.pianoTutorDesktop;
-
-  useEffect(() => {
-    setRecordingForLicense(recording);
-    return () => setRecordingForLicense(false);
-  }, [recording]);
 
   // A lesson file opened from outside the app — double-clicked in a folder, or
   // opened while the app was already running — goes straight to the Learn tab.
@@ -180,6 +176,9 @@ function Shell() {
       )}
       {workspace === 'Settings' && <SettingsPage />}
 
+      <LicenseRibbon recording={recording} elapsedMs={elapsedMs} />
+      <UnlockWindow />
+
       {notice && (
         <div className="toast" role="status">
           <Circle size={9} fill="currentColor" />{notice}
@@ -192,11 +191,9 @@ function Shell() {
 export default function App() {
   return (
     <TestBuildGate>
-      <LicenseGate>
-        <StudioProvider>
-          <Shell />
-        </StudioProvider>
-      </LicenseGate>
+      <StudioProvider>
+        <Shell />
+      </StudioProvider>
     </TestBuildGate>
   );
 }

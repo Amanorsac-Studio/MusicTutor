@@ -9,9 +9,10 @@ How Amanorsac Studio treats your data is set out at:
 
     https://amanorsac.studio/privacy
 
-MusicTutor asks for the licence key from My Apps on amanorsac.studio the first
-time it opens. To check it, the app sends amanorsac.studio the key, a random id
-made for this computer, and the computer's name.
+MusicTutor is free to use with limits on recording, streaming, separating songs
+and layering sounds. A licence key from My Apps on amanorsac.studio removes
+them. To check a key, the app sends amanorsac.studio the key, a random id made
+for this computer, and the computer's name. Without a key it sends nothing.
 
 MusicTutor includes open-source software. The notices are installed with the
 application as THIRD_PARTY_NOTICES.txt.

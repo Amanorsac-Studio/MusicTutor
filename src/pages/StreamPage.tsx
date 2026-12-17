@@ -6,6 +6,7 @@ import { openExternal } from '../lib/openExternal';
 import { LiveChatPanel } from '../components/LiveChatPanel';
 import { Select } from '../components/Select';
 import { Toggle } from '../components/common';
+import { openUnlock, useFree } from '../lib/license';
 import { useStudio } from '../lib/useStudio';
 import { liveStreamer } from '../lib/liveStream';
 import {
@@ -19,6 +20,7 @@ import { formatDuration } from '../lib/settings';
 
 export function StreamPage() {
   const { settings, format, setNotice } = useStudio();
+  const free = useFree();
   const [destinations, setDestinations] = useState<Destination[]>(loadDestinations);
   const [status, setStatus] = useState<StreamStatus>(EMPTY_STATUS);
   const [ffmpegReady, setFfmpegReady] = useState<boolean | null>(null);
@@ -86,9 +88,16 @@ export function StreamPage() {
             className="primary small"
             onClick={() => void goLive()}
             disabled={busy || !enabled.length || problems.length > 0 || ffmpegReady === false}
-          ><Radio size={14} />{busy ? 'Connecting…' : 'Go live'}</button>
+          ><Radio size={14} />{busy ? 'Connecting…' : free ? 'Start test stream' : 'Go live'}</button>
         )}
       </header>
+
+      {free && (
+        <div className="page-banner">
+          Free version: a stream runs for one minute, to test your set-up, and carries the MusicTutor mark.{' '}
+          <button className="link-btn" onClick={() => openUnlock()}>Unlock</button>
+        </div>
+      )}
 
       {ffmpegReady === false && (
         <div className="page-banner error">

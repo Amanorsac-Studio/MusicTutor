@@ -44,6 +44,11 @@ contextBridge.exposeInMainWorld('pianoTutorDesktop', {
     ipcRenderer.on('license:changed', listener);
     return () => ipcRenderer.removeListener('license:changed', listener);
   },
+  onFreeLimit: (handler) => {
+    const listener = (_event, limit) => handler(limit);
+    ipcRenderer.on('license:limit', listener);
+    return () => ipcRenderer.removeListener('license:limit', listener);
+  },
   betaStatus: () => ipcRenderer.invoke('beta:status'),
   betaActivate: (key) => ipcRenderer.invoke('beta:activate', key),
   shareLesson: (videoPath) => ipcRenderer.invoke('lesson:share', videoPath),

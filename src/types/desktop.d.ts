@@ -35,18 +35,20 @@ export type BetaStatus = {
 
 /** Where the licence stands. The key itself is never sent to the window. */
 export type LicenseStatus = {
-  state: 'licensed' | 'locked';
-  /** A key is stored here, whether or not it opens the app just now. */
+  state: 'licensed' | 'free';
+  /** How many more songs the free version can separate. */
+  freeSongsLeft: number;
+  /** A key is stored here, whether or not it is good just now. */
   hasKey: boolean;
   checking: boolean;
-  /** Why it is locked, in words fit to show. */
+  /** Why a key did not work, in words fit to show. */
   message: string;
   /** A trial or beta that has run out. */
   ended: boolean;
   productPage: string;
   /** Present when the licence has an end. */
   term?: { kind: 'trial' | 'beta'; daysLeft: number };
-  /** Present when the app has been offline so long it will stop on this date. */
+  /** Present when the app has been offline so long the full version will stop on this date. */
   connectBy?: number;
 };
 
@@ -131,6 +133,8 @@ export type DesktopBridge = {
   activateLicense?: (key: string) => Promise<LicenseStatus>;
   deactivateLicense?: () => Promise<{ ok: boolean; status: LicenseStatus }>;
   onLicenseStatus?: (handler: (status: LicenseStatus) => void) => () => void;
+  /** The free version reached a limit the shell keeps. */
+  onFreeLimit?: (handler: (limit: 'stream') => void) => () => void;
   betaStatus?: () => Promise<BetaStatus>;
   betaActivate?: (key: string) => Promise<BetaStatus>;
   /** Pack a recording and its MIDI into one file, asking where to put it. Null if cancelled. */

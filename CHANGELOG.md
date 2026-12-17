@@ -2,9 +2,12 @@
 
 ## 1.0.1
 
-- MusicTutor now asks for your licence key the first time it opens. The key is in
-  My Apps on amanorsac.studio. It is asked for once on each computer, and the app
-  then works for 30 days at a time without the internet.
+- MusicTutor is now free to use, with limits: one minute for a recording or a
+  live stream, a "Made with MusicTutor" mark on both, three songs separated into
+  instruments, and one sound at a time.
+- A licence key removes the limits, at once and without restarting, even in the
+  middle of a recording. The key is in My Apps on amanorsac.studio. It is typed
+  once on each computer, and works for 30 days at a time without the internet.
 - Settings > About can deactivate a computer, so the key can move to another.
 
 ## 1.0.0

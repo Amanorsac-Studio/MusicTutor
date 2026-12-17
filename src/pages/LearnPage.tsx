@@ -13,6 +13,7 @@ import {
   ArrowLeft, ArrowRight, Circle, Disc, Ear, FileAudio, Home, Minus, Pause, Play, Plus, Repeat, RotateCw,
   Scissors, Square, Trash2, Tv, Upload, Volume2, VolumeX,
 } from 'lucide-react';
+import { FreeSongsLeft } from '../components/License';
 import { useStudio } from '../lib/useStudio';
 import { audioEngine } from '../lib/audioEngine';
 import { learnPlayer } from '../lib/player';
@@ -623,6 +624,7 @@ function SongView() {
                 <button className="primary small wide" onClick={() => void learnSession.separate()}>
                   <Scissors size={14} />Separate the instruments
                 </button>
+                <FreeSongsLeft />
               </>
             )}
             {splitting && (

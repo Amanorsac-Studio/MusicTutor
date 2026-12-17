@@ -3,7 +3,8 @@
  *
  * The buyer types the key from My Apps once. The server answers with a proof
  * signed by the studio, and only a proof whose signature checks out against
- * the public key below, for this key on this computer, opens the app. The
+ * the public key below, for this key on this computer, makes this the full
+ * version. Without one it is the free version: see freeLimits.cjs. The
  * server saying 200 is not enough and is never treated as if it were.
  *
  * Nothing here knows about Electron: the folder, the encryption, the network
@@ -173,7 +174,7 @@ class LicenseClient {
   status() {
     const licensed = this.isLicensed();
     const base = {
-      state: licensed ? 'licensed' : 'locked',
+      state: licensed ? 'licensed' : 'free',
       hasKey: Boolean(this.key),
       checking: this.checking,
       message: licensed ? '' : this.message,
@@ -210,7 +211,7 @@ class LicenseClient {
     if (!this.claims || this.isLicensed()) return;
     if (this.now() > this.claims.graceUntil) {
       this.dropProof();
-      this.message = 'MusicTutor has not been able to check its licence for a while. Connect to the internet and try again.';
+      this.message = 'MusicTutor has not been able to check its licence for a while. Connect to the internet to go back to the full version.';
     } else {
       this.message = 'The date on this computer looks wrong. Set it right and try again.';
     }

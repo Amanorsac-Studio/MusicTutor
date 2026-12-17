@@ -25,6 +25,7 @@ import {
   getFormat, getResolution, renderSize, type OutputFormatId, type QualityLevel,
 } from './formats';
 import { sceneCompositor, secondaryCompositor } from './compositor';
+import { FREE_MS, isFree, openUnlock, useFree } from './license';
 import { INPUT_SLOTS, bassInputFor, instrumentForScene } from './inputs';
 import { detectChord, noteName, romanNumeral } from './chords';
 import { NoteTracker, decimate, detectPitch, type TrackedNote } from './pitch';
@@ -442,14 +443,17 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const [bassPosition, setBassPosition] = useState<FretPosition | null>(null);
   const bassRef = useRef<{ note: TrackedNote | null; position: FretPosition | null }>({ note: null, position: null });
 
+  const free = useFree();
+
   /*
    * The sound the keys play. Chosen once the saved settings are in, so the
    * default is not decoded only to be thrown away for the saved choice.
    */
   useEffect(() => {
     if (!settingsLoaded) return;
-    void applySounds(settings.sound, settings.soundLayer, settings.soundLayerMix);
-  }, [settingsLoaded, settings.sound, settings.soundLayer, settings.soundLayerMix]);
+    // The free version plays one sound at a time; the saved second one waits for a key.
+    void applySounds(settings.sound, free ? 'none' : settings.soundLayer, settings.soundLayerMix);
+  }, [settingsLoaded, free, settings.sound, settings.soundLayer, settings.soundLayerMix]);
 
   // Once, when the saved scenes and settings are in: a session that was left on
   // a bass scene starts out listening for a bass.
@@ -944,6 +948,21 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       setNotice(error instanceof Error ? error.message : 'Recording failed to save');
     }
   }, []);
+
+  // The free version's minute. The take is saved, not lost, and a key entered
+  // while it runs lets it run on. One that began with a licence is never cut.
+  const sceneNameRef = useRef('Lesson');
+  sceneNameRef.current = activeScene?.name ?? 'Lesson';
+  useEffect(() => {
+    if (!recording || !isFree()) return;
+    const id = window.setTimeout(() => {
+      if (!isFree()) return;
+      void stopRecording(sceneNameRef.current.replace(/\s+/g, '_')).then(() => {
+        openUnlock('That was your free minute. The recording is saved in your Library. Enter a licence key to record for as long as you like.');
+      });
+    }, Math.max(0, FREE_MS - lessonRecorder.elapsedMs));
+    return () => window.clearTimeout(id);
+  }, [recording, stopRecording]);
 
   // Drive the elapsed clock from the recorder itself, so it reflects the real
   // capture length rather than counting interval ticks that may be throttled.

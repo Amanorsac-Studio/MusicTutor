@@ -11,6 +11,8 @@ import { type Source } from './scene';
 import { LANDSCAPE_CANVAS } from './scene';
 import type { CanvasSize } from './formats';
 import { drawScene, type RenderContext } from './drawScene';
+import { drawFreeMark } from './freeMark';
+import { isFree } from './license';
 
 export type SceneProvider = () => {
   sources: Source[];
@@ -105,6 +107,8 @@ export class SceneCompositor {
     );
     drawScene(ctx, sources, context, canvas, background);
     ctx.restore();
+    // Over everything, in the picture that is recorded and streamed.
+    if (isFree()) drawFreeMark(ctx, this.output);
   }
 
   /**

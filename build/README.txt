@@ -19,14 +19,18 @@ macOS     ~/Documents/Amanorsac Studio/MusicTutor/
 Uninstalling does not delete these.
 
 YOUR LICENCE KEY
-MusicTutor asks for your licence key the first time it opens. You will find it
-in My Apps on amanorsac.studio, or in Amanorsac Hub. It looks like
-MUSI-XXXX-XXXX-XXXX. After that it opens by itself, and works for 30 days at a
-time without the internet. To move to another computer, open Settings > About
-and choose "Deactivate this device" first.
+MusicTutor is free to use without a key, with these limits: a recording or a
+live stream runs for one minute and carries a "Made with MusicTutor" mark,
+three songs can be separated into instruments, and one sound plays at a time.
+A licence key removes them all. Click "Free - Unlock" beside the name and type
+the key from My Apps on amanorsac.studio, or from Amanorsac Hub. It looks like
+MUSI-XXXX-XXXX-XXXX and is typed once on each computer. The full version works
+for 30 days at a time without the internet. To move to another computer, open
+Settings > About and choose "Deactivate this device" first.
 
 WHAT USES THE INTERNET
-The licence check, about once an hour while the app is open. It sends your
+The licence check, once a key has been entered: about once an hour while the
+app is open. The free version makes no such check. It sends your
 licence key, a random id made for this computer, and the computer's name, so you
 can recognise it in My Apps.
 Everything else is what you start yourself: going live to a streaming service,

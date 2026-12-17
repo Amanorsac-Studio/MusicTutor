@@ -70,9 +70,9 @@ describe('licence', () => {
       '04cda57d1cc8a6e271d54849ce55d50377566690fdb69545a41a92c477dacb000d2c060ba83fbd9b7085afffc042d4007e5b96fe68ffec9111f6210079fc435952', 'hex')).digest('hex'));
   });
 
-  it('is locked on a new computer, with a device id that is kept', () => {
+  it('is the free version on a new computer, with a device id that is kept', () => {
     const client = open();
-    expect(client.status()).toMatchObject({ state: 'locked', hasKey: false });
+    expect(client.status()).toMatchObject({ state: 'free', hasKey: false });
     expect(client.deviceId.length).toBeGreaterThanOrEqual(16);
     expect(open().deviceId).toBe(client.deviceId);
   });
@@ -95,24 +95,24 @@ describe('licence', () => {
     expect(open().status()).toMatchObject({ state: 'licensed', connectBy: expect.any(Number) });
     clock += 2 * DAY;
     const late = open();
-    expect(late.status()).toMatchObject({ state: 'locked', hasKey: true });
+    expect(late.status()).toMatchObject({ state: 'free', hasKey: true });
     expect(has('license-proof.dat')).toBe(false);
     answer = grant;
     expect(await late.heartbeat()).toMatchObject({ state: 'licensed' });
   });
 
-  it('locks when the thirty days run out while it is open', async () => {
+  it('goes back to free when the thirty days run out while it is open', async () => {
     const client = open();
     await client.activate(KEY);
     clock += 31 * DAY;
     client.checkClock();
-    expect(client.status()).toMatchObject({ state: 'locked', hasKey: true, message: expect.stringContaining('internet') });
+    expect(client.status()).toMatchObject({ state: 'free', hasKey: true, message: expect.stringContaining('internet') });
   });
 
   it('does not open with the clock turned back past the proof', async () => {
     await open().activate(KEY);
     clock -= 3 * DAY;
-    expect(open().status().state).toBe('locked');
+    expect(open().status().state).toBe('free');
   });
 
   it('does not believe a 200 without a genuine proof', async () => {
@@ -130,7 +130,7 @@ describe('licence', () => {
     for (const make of bad) {
       answer = body => ({ status: 200, json: make(body) });
       const client = open();
-      expect(await client.activate(KEY)).toMatchObject({ state: 'locked', message: expect.stringContaining('could not be verified') });
+      expect(await client.activate(KEY)).toMatchObject({ state: 'free', message: expect.stringContaining('could not be verified') });
       expect(has('license-key.dat') || has('license-proof.dat')).toBe(false);
     }
   });
@@ -181,7 +181,7 @@ describe('licence', () => {
     const client = open();
     expect(await client.activate(KEY)).toMatchObject({ state: 'licensed', term: { kind: 'trial', daysLeft: 5 } });
     answer = () => ({ status: 403, json: { error: 'license_expired', trial: true, message: 'Your trial ended.' } });
-    expect(await client.heartbeat()).toMatchObject({ state: 'locked', ended: true, message: 'Your trial ended.' });
+    expect(await client.heartbeat()).toMatchObject({ state: 'free', ended: true, message: 'Your trial ended.' });
     const asked = calls.length;
     await client.heartbeat();
     expect(calls).toHaveLength(asked);
@@ -195,7 +195,7 @@ describe('licence', () => {
     answer = offline;
     expect(await client.deactivate()).toMatchObject({ ok: false, status: { state: 'licensed' } });
     answer = () => ({ status: 200, json: { ok: true } });
-    expect(await client.deactivate()).toMatchObject({ ok: true, status: { state: 'locked', hasKey: false } });
+    expect(await client.deactivate()).toMatchObject({ ok: true, status: { state: 'free', hasKey: false } });
     expect(has('license-key.dat') || has('license-proof.dat')).toBe(false);
   });
 
@@ -210,14 +210,14 @@ describe('licence', () => {
     const gone = client.deactivate();
     const after = client.heartbeat();
     await Promise.all([beat, gone, after]);
-    expect(client.status()).toMatchObject({ state: 'locked', hasKey: false });
+    expect(client.status()).toMatchObject({ state: 'free', hasKey: false });
   });
 
   it('quietly asks again when the stored files came from another computer', async () => {
     await open().activate(KEY);
     fs.writeFileSync(path.join(folder, 'license-key.dat'), 'somebody else');
     fs.writeFileSync(path.join(folder, 'license-proof.dat'), 'somebody else');
-    expect(open().status()).toMatchObject({ state: 'locked', hasKey: false, message: '' });
+    expect(open().status()).toMatchObject({ state: 'free', hasKey: false, message: '' });
     expect(has('license-key.dat')).toBe(false);
   });
 });

@@ -28,7 +28,7 @@ Shorter, for a store tile or bio: **Teach it. Record it. Learn any song by ear.*
 2. **Any song, taken apart.** Drop in a song or a video. MusicTutor names the chords, lays the notes out on a piano roll, and separates the instruments so you can solo the bass or mute the keys and play along. Loop a bar, slow it down, change the key.
 ![The BASS scene: the note being played, where it sits on the neck and its number in the key](screenshots/09-bass.png)
 
-3. **It all happens on your computer.** No account. Your audio is never uploaded. The internet is used for the licence check and for what you start yourself: going live, the YouTube browser, and a one-time download of the instrument-separation model.
+3. **It all happens on your computer.** No account. Your audio is never uploaded. The internet is used for what you start yourself, and to check the key if you buy the full version: going live, the YouTube browser, and a one-time download of the instrument-separation model.
 
 ## 4. Features, by tab
 
@@ -122,10 +122,11 @@ What these do not show: a camera picture. The two camera frames are hidden in th
 
 ## 7. What not to claim yet
 
+- **Do not say "free" without the limits.** Say: free to use, with one-minute recordings and test streams that carry a "Made with MusicTutor" mark, three songs separated, and one sound at a time. The full version removes them.
 - **Do not say "guitar lessons" or "guitar mode".** Learn shows guitar chord shapes; there is no guitar teaching mode.
 - **Do not quote a chord accuracy figure.** Recognition is good on clear recordings and weaker on dense mixes and on audio recorded from YouTube.
 - **Do not say "ASIO".** MusicTutor does not use ASIO drivers. Say "low-latency audio on Windows" only once the mode has been confirmed by ear on real hardware.
 - **Do not say "studio-quality" or name the instruments the sounds were sampled from.** Call them by their MusicTutor names.
 - **Do not say "works on every Mac".** The Mac build is for Apple silicon only.
-- **Do not state a price.** The store page carries it, and it changes when the Christmas sale ends. The app needs a licence key, which buyers find in My Apps.
+- **Do not state a price.** The store page carries it, and it changes when the Christmas sale ends. MusicTutor is free to use with limits, and a licence key from My Apps removes them.
 - **The Windows installer is not yet code-signed,** so Windows shows a warning when it is run. Do not call the Windows download "verified" or "signed".
